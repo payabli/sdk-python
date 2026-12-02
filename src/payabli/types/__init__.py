@@ -343,6 +343,31 @@ if typing.TYPE_CHECKING:
     from .device_challenge_data import DeviceChallengeData
     from .device_challenge_response import DeviceChallengeResponse
     from .device_entry_mode import DeviceEntryMode
+    from .device_lifecycle_data import DeviceLifecycleData
+    from .device_lifecycle_response import DeviceLifecycleResponse
+    from .device_order import DeviceOrder
+    from .device_order_address import DeviceOrderAddress
+    from .device_order_address_detail import DeviceOrderAddressDetail
+    from .device_order_catalog import DeviceOrderCatalog
+    from .device_order_catalog_item import DeviceOrderCatalogItem
+    from .device_order_catalog_payment_option import DeviceOrderCatalogPaymentOption
+    from .device_order_catalog_response import DeviceOrderCatalogResponse
+    from .device_order_enabled_response import DeviceOrderEnabledResponse
+    from .device_order_history_event import DeviceOrderHistoryEvent
+    from .device_order_line import DeviceOrderLine
+    from .device_order_line_detail import DeviceOrderLineDetail
+    from .device_order_payment import DeviceOrderPayment
+    from .device_order_payment_option import DeviceOrderPaymentOption
+    from .device_order_payment_status import DeviceOrderPaymentStatus
+    from .device_order_query_record import DeviceOrderQueryRecord
+    from .device_order_recipient_organization import DeviceOrderRecipientOrganization
+    from .device_order_recipient_paypoint import DeviceOrderRecipientPaypoint
+    from .device_order_recipients import DeviceOrderRecipients
+    from .device_order_recipients_response import DeviceOrderRecipientsResponse
+    from .device_order_response import DeviceOrderResponse
+    from .device_order_shipment import DeviceOrderShipment
+    from .device_order_status import DeviceOrderStatus
+    from .device_order_tracking_event import DeviceOrderTrackingEvent
     from .device_query_record import DeviceQueryRecord
     from .device_query_record_operational_status import DeviceQueryRecordOperationalStatus
     from .discount import Discount
@@ -761,6 +786,7 @@ if typing.TYPE_CHECKING:
     from .query_chargebacks_response_records_item import QueryChargebacksResponseRecordsItem
     from .query_customer_response import QueryCustomerResponse
     from .query_device_data import QueryDeviceData
+    from .query_device_order_response import QueryDeviceOrderResponse
     from .query_device_response import QueryDeviceResponse
     from .query_entrypoint_response import QueryEntrypointResponse
     from .query_entrypoint_response_records_item import QueryEntrypointResponseRecordsItem
@@ -1448,6 +1474,31 @@ _dynamic_imports: typing.Dict[str, str] = {
     "DeviceChallengeData": ".device_challenge_data",
     "DeviceChallengeResponse": ".device_challenge_response",
     "DeviceEntryMode": ".device_entry_mode",
+    "DeviceLifecycleData": ".device_lifecycle_data",
+    "DeviceLifecycleResponse": ".device_lifecycle_response",
+    "DeviceOrder": ".device_order",
+    "DeviceOrderAddress": ".device_order_address",
+    "DeviceOrderAddressDetail": ".device_order_address_detail",
+    "DeviceOrderCatalog": ".device_order_catalog",
+    "DeviceOrderCatalogItem": ".device_order_catalog_item",
+    "DeviceOrderCatalogPaymentOption": ".device_order_catalog_payment_option",
+    "DeviceOrderCatalogResponse": ".device_order_catalog_response",
+    "DeviceOrderEnabledResponse": ".device_order_enabled_response",
+    "DeviceOrderHistoryEvent": ".device_order_history_event",
+    "DeviceOrderLine": ".device_order_line",
+    "DeviceOrderLineDetail": ".device_order_line_detail",
+    "DeviceOrderPayment": ".device_order_payment",
+    "DeviceOrderPaymentOption": ".device_order_payment_option",
+    "DeviceOrderPaymentStatus": ".device_order_payment_status",
+    "DeviceOrderQueryRecord": ".device_order_query_record",
+    "DeviceOrderRecipientOrganization": ".device_order_recipient_organization",
+    "DeviceOrderRecipientPaypoint": ".device_order_recipient_paypoint",
+    "DeviceOrderRecipients": ".device_order_recipients",
+    "DeviceOrderRecipientsResponse": ".device_order_recipients_response",
+    "DeviceOrderResponse": ".device_order_response",
+    "DeviceOrderShipment": ".device_order_shipment",
+    "DeviceOrderStatus": ".device_order_status",
+    "DeviceOrderTrackingEvent": ".device_order_tracking_event",
     "DeviceQueryRecord": ".device_query_record",
     "DeviceQueryRecordOperationalStatus": ".device_query_record_operational_status",
     "Discount": ".discount",
@@ -1866,6 +1917,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "QueryChargebacksResponseRecordsItem": ".query_chargebacks_response_records_item",
     "QueryCustomerResponse": ".query_customer_response",
     "QueryDeviceData": ".query_device_data",
+    "QueryDeviceOrderResponse": ".query_device_order_response",
     "QueryDeviceResponse": ".query_device_response",
     "QueryEntrypointResponse": ".query_entrypoint_response",
     "QueryEntrypointResponseRecordsItem": ".query_entrypoint_response_records_item",
@@ -2573,6 +2625,31 @@ __all__ = [
     "DeviceChallengeData",
     "DeviceChallengeResponse",
     "DeviceEntryMode",
+    "DeviceLifecycleData",
+    "DeviceLifecycleResponse",
+    "DeviceOrder",
+    "DeviceOrderAddress",
+    "DeviceOrderAddressDetail",
+    "DeviceOrderCatalog",
+    "DeviceOrderCatalogItem",
+    "DeviceOrderCatalogPaymentOption",
+    "DeviceOrderCatalogResponse",
+    "DeviceOrderEnabledResponse",
+    "DeviceOrderHistoryEvent",
+    "DeviceOrderLine",
+    "DeviceOrderLineDetail",
+    "DeviceOrderPayment",
+    "DeviceOrderPaymentOption",
+    "DeviceOrderPaymentStatus",
+    "DeviceOrderQueryRecord",
+    "DeviceOrderRecipientOrganization",
+    "DeviceOrderRecipientPaypoint",
+    "DeviceOrderRecipients",
+    "DeviceOrderRecipientsResponse",
+    "DeviceOrderResponse",
+    "DeviceOrderShipment",
+    "DeviceOrderStatus",
+    "DeviceOrderTrackingEvent",
     "DeviceQueryRecord",
     "DeviceQueryRecordOperationalStatus",
     "Discount",
@@ -2991,6 +3068,7 @@ __all__ = [
     "QueryChargebacksResponseRecordsItem",
     "QueryCustomerResponse",
     "QueryDeviceData",
+    "QueryDeviceOrderResponse",
     "QueryDeviceResponse",
     "QueryEntrypointResponse",
     "QueryEntrypointResponseRecordsItem",

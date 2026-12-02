@@ -47,7 +47,6 @@ from ..types.source import Source
 from ..types.subdomain import Subdomain
 from ..types.subscriptionid import Subscriptionid
 from ..types.transaction_query_records_customer import TransactionQueryRecordsCustomer
-from ..types.v_2_declined_transaction_response_wrapper import V2DeclinedTransactionResponseWrapper
 from ..types.v_2_transaction_response_wrapper import V2TransactionResponseWrapper
 from ..types.validate_response import ValidateResponse
 from ..types.void_response import VoidResponse
@@ -465,9 +464,11 @@ class RawMoneyInClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[PayabliApiResponse0]:
         """
-        Make a temporary microdeposit in a customer account to verify the customer's ownership and access to the target account. Reverse the microdeposit with `reverseCredit`. Payabli doesn't automatically make microdeposits when you add a bank account, you must manually make the requests.
+        Make a temporary microdeposit in a customer account to verify the customer's ownership and access to the target account. Reverse the microdeposit with `reverseCredit`. Payabli doesn't automatically make microdeposits when you add a bank account, so you must make the requests yourself.
 
         This feature must be enabled by Payabli on a per-merchant basis. Contact support for help.
+
+        Each merchant has an ACH credit limit, set in its ACH configuration. The limit defaults to `0`, so Payabli rejects ACH credits until the merchant's limit is set. The amount must also be within the merchant's minimum and maximum transaction amounts. ACH credits have no count limit of their own, but the general API rate limit and the account's risk rules still apply.
 
         Parameters
         ----------
@@ -1802,9 +1803,9 @@ class RawMoneyInClient:
                 raise PaymentRequiredError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        V2DeclinedTransactionResponseWrapper,
+                        typing.Any,
                         parse_obj_as(
-                            type_=V2DeclinedTransactionResponseWrapper,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1972,9 +1973,9 @@ class RawMoneyInClient:
                 raise PaymentRequiredError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        V2DeclinedTransactionResponseWrapper,
+                        typing.Any,
                         parse_obj_as(
-                            type_=V2DeclinedTransactionResponseWrapper,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2077,9 +2078,9 @@ class RawMoneyInClient:
                 raise PaymentRequiredError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        V2DeclinedTransactionResponseWrapper,
+                        typing.Any,
                         parse_obj_as(
-                            type_=V2DeclinedTransactionResponseWrapper,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2214,9 +2215,9 @@ class RawMoneyInClient:
                 raise PaymentRequiredError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        V2DeclinedTransactionResponseWrapper,
+                        typing.Any,
                         parse_obj_as(
-                            type_=V2DeclinedTransactionResponseWrapper,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2355,9 +2356,9 @@ class RawMoneyInClient:
                 raise PaymentRequiredError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        V2DeclinedTransactionResponseWrapper,
+                        typing.Any,
                         parse_obj_as(
-                            type_=V2DeclinedTransactionResponseWrapper,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2448,9 +2449,9 @@ class RawMoneyInClient:
                 raise PaymentRequiredError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        V2DeclinedTransactionResponseWrapper,
+                        typing.Any,
                         parse_obj_as(
-                            type_=V2DeclinedTransactionResponseWrapper,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2884,9 +2885,11 @@ class AsyncRawMoneyInClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[PayabliApiResponse0]:
         """
-        Make a temporary microdeposit in a customer account to verify the customer's ownership and access to the target account. Reverse the microdeposit with `reverseCredit`. Payabli doesn't automatically make microdeposits when you add a bank account, you must manually make the requests.
+        Make a temporary microdeposit in a customer account to verify the customer's ownership and access to the target account. Reverse the microdeposit with `reverseCredit`. Payabli doesn't automatically make microdeposits when you add a bank account, so you must make the requests yourself.
 
         This feature must be enabled by Payabli on a per-merchant basis. Contact support for help.
+
+        Each merchant has an ACH credit limit, set in its ACH configuration. The limit defaults to `0`, so Payabli rejects ACH credits until the merchant's limit is set. The amount must also be within the merchant's minimum and maximum transaction amounts. ACH credits have no count limit of their own, but the general API rate limit and the account's risk rules still apply.
 
         Parameters
         ----------
@@ -4221,9 +4224,9 @@ class AsyncRawMoneyInClient:
                 raise PaymentRequiredError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        V2DeclinedTransactionResponseWrapper,
+                        typing.Any,
                         parse_obj_as(
-                            type_=V2DeclinedTransactionResponseWrapper,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -4391,9 +4394,9 @@ class AsyncRawMoneyInClient:
                 raise PaymentRequiredError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        V2DeclinedTransactionResponseWrapper,
+                        typing.Any,
                         parse_obj_as(
-                            type_=V2DeclinedTransactionResponseWrapper,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -4496,9 +4499,9 @@ class AsyncRawMoneyInClient:
                 raise PaymentRequiredError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        V2DeclinedTransactionResponseWrapper,
+                        typing.Any,
                         parse_obj_as(
-                            type_=V2DeclinedTransactionResponseWrapper,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -4633,9 +4636,9 @@ class AsyncRawMoneyInClient:
                 raise PaymentRequiredError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        V2DeclinedTransactionResponseWrapper,
+                        typing.Any,
                         parse_obj_as(
-                            type_=V2DeclinedTransactionResponseWrapper,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -4774,9 +4777,9 @@ class AsyncRawMoneyInClient:
                 raise PaymentRequiredError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        V2DeclinedTransactionResponseWrapper,
+                        typing.Any,
                         parse_obj_as(
-                            type_=V2DeclinedTransactionResponseWrapper,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -4867,9 +4870,9 @@ class AsyncRawMoneyInClient:
                 raise PaymentRequiredError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        V2DeclinedTransactionResponseWrapper,
+                        typing.Any,
                         parse_obj_as(
-                            type_=V2DeclinedTransactionResponseWrapper,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),

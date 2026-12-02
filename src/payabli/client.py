@@ -24,6 +24,7 @@ if typing.TYPE_CHECKING:
     from .cloud.client import AsyncCloudClient, CloudClient
     from .customer.client import AsyncCustomerClient, CustomerClient
     from .device.client import AsyncDeviceClient, DeviceClient
+    from .device_order.client import AsyncDeviceOrderClient, DeviceOrderClient
     from .export.client import AsyncExportClient, ExportClient
     from .funding.client import AsyncFundingClient, FundingClient
     from .ghost_card.client import AsyncGhostCardClient, GhostCardClient
@@ -268,6 +269,7 @@ class payabli:
         self._notificationlogs: typing.Optional[NotificationlogsClient] = None
         self._device: typing.Optional[DeviceClient] = None
         self._taptopay: typing.Optional[TaptopayClient] = None
+        self._device_order: typing.Optional[DeviceOrderClient] = None
         self._cloud: typing.Optional[CloudClient] = None
         self._line_item: typing.Optional[LineItemClient] = None
         self._businesses: typing.Optional[BusinessesClient] = None
@@ -438,6 +440,14 @@ class payabli:
 
             self._taptopay = TaptopayClient(client_wrapper=self._client_wrapper)
         return self._taptopay
+
+    @property
+    def device_order(self):
+        if self._device_order is None:
+            from .device_order.client import DeviceOrderClient  # noqa: E402
+
+            self._device_order = DeviceOrderClient(client_wrapper=self._client_wrapper)
+        return self._device_order
 
     @property
     def cloud(self):
@@ -893,6 +903,7 @@ class Asyncpayabli:
         self._notificationlogs: typing.Optional[AsyncNotificationlogsClient] = None
         self._device: typing.Optional[AsyncDeviceClient] = None
         self._taptopay: typing.Optional[AsyncTaptopayClient] = None
+        self._device_order: typing.Optional[AsyncDeviceOrderClient] = None
         self._cloud: typing.Optional[AsyncCloudClient] = None
         self._line_item: typing.Optional[AsyncLineItemClient] = None
         self._businesses: typing.Optional[AsyncBusinessesClient] = None
@@ -1063,6 +1074,14 @@ class Asyncpayabli:
 
             self._taptopay = AsyncTaptopayClient(client_wrapper=self._client_wrapper)
         return self._taptopay
+
+    @property
+    def device_order(self):
+        if self._device_order is None:
+            from .device_order.client import AsyncDeviceOrderClient  # noqa: E402
+
+            self._device_order = AsyncDeviceOrderClient(client_wrapper=self._client_wrapper)
+        return self._device_order
 
     @property
     def cloud(self):

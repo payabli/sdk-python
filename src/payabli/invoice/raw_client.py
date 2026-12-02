@@ -12,8 +12,10 @@ from ..core.pydantic_utilities import parse_obj_as
 from ..core.request_options import RequestOptions
 from ..core.serialization import convert_and_respect_annotation_metadata
 from ..errors.bad_request_error import BadRequestError
+from ..errors.forbidden_error import ForbiddenError
 from ..errors.internal_server_error import InternalServerError
 from ..errors.service_unavailable_error import ServiceUnavailableError
+from ..errors.too_many_requests_error import TooManyRequestsError
 from ..errors.unauthorized_error import UnauthorizedError
 from ..types.bill_data import BillData
 from ..types.bill_options import BillOptions
@@ -1167,6 +1169,13 @@ class RawInvoiceClient:
         """
         Sends an invoice from an entrypoint via email.
 
+        Requires a token with the `invoices_update` permission. A token
+        without it gets `403 Forbidden` with an empty response body.
+
+        An invoice can be sent up to 5 times in 24 hours, counted from the
+        first send. Only sends that go out count toward the limit. Further
+        sends return `429 Too Many Requests` until the 24-hour window ends.
+
         Parameters
         ----------
         id_invoice : int
@@ -1224,6 +1233,28 @@ class RawInvoiceClient:
                 )
             if _response.status_code == 401:
                 raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        PayabliErrorBody,
+                        parse_obj_as(
+                            type_=PayabliErrorBody,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         PayabliErrorBody,
@@ -2490,6 +2521,13 @@ class AsyncRawInvoiceClient:
         """
         Sends an invoice from an entrypoint via email.
 
+        Requires a token with the `invoices_update` permission. A token
+        without it gets `403 Forbidden` with an empty response body.
+
+        An invoice can be sent up to 5 times in 24 hours, counted from the
+        first send. Only sends that go out count toward the limit. Further
+        sends return `429 Too Many Requests` until the 24-hour window ends.
+
         Parameters
         ----------
         id_invoice : int
@@ -2547,6 +2585,28 @@ class AsyncRawInvoiceClient:
                 )
             if _response.status_code == 401:
                 raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        PayabliErrorBody,
+                        parse_obj_as(
+                            type_=PayabliErrorBody,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         PayabliErrorBody,

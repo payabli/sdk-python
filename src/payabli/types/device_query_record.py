@@ -10,6 +10,11 @@ from .device_query_record_operational_status import DeviceQueryRecordOperational
 
 
 class DeviceQueryRecord(UniversalBaseModel):
+    """
+    One device in a device list. Dates are returned in the caller's time
+    zone.
+    """
+
     device_id: typing_extensions.Annotated[
         typing.Optional[str],
         FieldMetadata(alias="deviceId"),
@@ -73,19 +78,27 @@ class DeviceQueryRecord(UniversalBaseModel):
     os_version: typing_extensions.Annotated[
         typing.Optional[str],
         FieldMetadata(alias="osVersion"),
-        pydantic.Field(alias="osVersion", description="Version of Android running on the device."),
+        pydantic.Field(alias="osVersion", description="Version of the operating system running on the device."),
     ] = None
     """
-    Version of Android running on the device.
+    Version of the operating system running on the device.
     """
 
     device_type: typing_extensions.Annotated[
         typing.Optional[int],
         FieldMetadata(alias="deviceType"),
-        pydantic.Field(alias="deviceType", description="Type of device."),
+        pydantic.Field(
+            alias="deviceType",
+            description="Type of device, as an integer.\n\n- `0`: `None`\n- `1`: `SemiIntegrated`\n- `2`: `Standalone`\n- `3`: `Softpos`",
+        ),
     ] = None
     """
-    Type of device.
+    Type of device, as an integer.
+    
+    - `0`: `None`
+    - `1`: `SemiIntegrated`
+    - `2`: `Standalone`
+    - `3`: `Softpos`
     """
 
     device_status: typing_extensions.Annotated[
@@ -93,14 +106,23 @@ class DeviceQueryRecord(UniversalBaseModel):
         FieldMetadata(alias="deviceStatus"),
         pydantic.Field(
             alias="deviceStatus",
-            description="Lifecycle status of the device, as an integer. A value of `1` means the\ndevice is active. This field doesn't show whether the device is running\na command. To check whether the device can accept a transaction now,\nuse `operationalStatus`.",
+            description="Lifecycle status of the device, as an integer.\n\n- `0`: Inactive\n- `1`: Active. The device is registered to the paypoint and eligible to\n  process transactions.\n- `2`: Pending\n- `3`: Superseded. A newer install replaced the device.\n- `4`: Unregistering\n- `5`: Unregistered\n\nAn active device can be `online`, `busy`, or `offline`. This field\ndoesn't show whether the device can accept a transaction now. To check\nthat, use `operationalStatus`.",
         ),
     ] = None
     """
-    Lifecycle status of the device, as an integer. A value of `1` means the
-    device is active. This field doesn't show whether the device is running
-    a command. To check whether the device can accept a transaction now,
-    use `operationalStatus`.
+    Lifecycle status of the device, as an integer.
+    
+    - `0`: Inactive
+    - `1`: Active. The device is registered to the paypoint and eligible to
+      process transactions.
+    - `2`: Pending
+    - `3`: Superseded. A newer install replaced the device.
+    - `4`: Unregistering
+    - `5`: Unregistered
+    
+    An active device can be `online`, `busy`, or `offline`. This field
+    doesn't show whether the device can accept a transaction now. To check
+    that, use `operationalStatus`.
     """
 
     operational_status: typing_extensions.Annotated[
@@ -108,21 +130,23 @@ class DeviceQueryRecord(UniversalBaseModel):
         FieldMetadata(alias="operationalStatus"),
         pydantic.Field(
             alias="operationalStatus",
-            description="Shows whether the device can accept a transaction now. The value\nreflects the device's state when you send the query.\n\n- `online`: The device is active and isn't running a command. It can\n  accept a transaction.\n- `busy`: The device is running a command that's pending, dispatched,\n  or processing, and the command hasn't expired. A new transaction sent\n  to the device fails with error `E7069` (Device busy). Wait for the\n  command to finish or expire, then query the device again.\n- `offline`: The device isn't active, so it can't accept transactions.\n  Its lifecycle status (`deviceStatus`) isn't active.\n\nCheck this field before you send a transaction to a device.",
+            description="Shows whether the device can accept a transaction now. The value\nreflects the device's state when you send the query.\n\n- `online`: The device is active, connected, and reachable. It isn't\n  running a command and can accept a transaction.\n- `busy`: The device is running a command that's pending, dispatched,\n  or processing, and the command hasn't expired. A new transaction sent\n  to the device fails with error `E7069` (Device busy). Wait for the\n  command to finish or expire, then query the device again.\n- `offline`: The device isn't reachable, so it can't accept\n  transactions. Either the device isn't active, or it's active\n  (`deviceStatus` of `1`) but disconnected or sleeping and has stopped\n  communicating with Payabli.\n\nCheck this field before you send a transaction to a device.",
         ),
     ]
     """
     Shows whether the device can accept a transaction now. The value
     reflects the device's state when you send the query.
     
-    - `online`: The device is active and isn't running a command. It can
-      accept a transaction.
+    - `online`: The device is active, connected, and reachable. It isn't
+      running a command and can accept a transaction.
     - `busy`: The device is running a command that's pending, dispatched,
       or processing, and the command hasn't expired. A new transaction sent
       to the device fails with error `E7069` (Device busy). Wait for the
       command to finish or expire, then query the device again.
-    - `offline`: The device isn't active, so it can't accept transactions.
-      Its lifecycle status (`deviceStatus`) isn't active.
+    - `offline`: The device isn't reachable, so it can't accept
+      transactions. Either the device isn't active, or it's active
+      (`deviceStatus` of `1`) but disconnected or sleeping and has stopped
+      communicating with Payabli.
     
     Check this field before you send a transaction to a device.
     """
@@ -130,10 +154,17 @@ class DeviceQueryRecord(UniversalBaseModel):
     device_os: typing_extensions.Annotated[
         typing.Optional[int],
         FieldMetadata(alias="deviceOs"),
-        pydantic.Field(alias="deviceOs", description="Operating system of the device."),
+        pydantic.Field(
+            alias="deviceOs",
+            description="Operating system of the device, as an integer.\n\n- `0`: None\n- `1`: iOS\n- `2`: Android",
+        ),
     ] = None
     """
-    Operating system of the device.
+    Operating system of the device, as an integer.
+    
+    - `0`: None
+    - `1`: iOS
+    - `2`: Android
     """
 
     mac_address: typing_extensions.Annotated[
@@ -285,10 +316,12 @@ class DeviceQueryRecord(UniversalBaseModel):
     transaction_count: typing_extensions.Annotated[
         int,
         FieldMetadata(alias="transactionCount"),
-        pydantic.Field(alias="transactionCount", description="Total number of transactions processed by this device."),
+        pydantic.Field(
+            alias="transactionCount", description="Total number of approved transactions processed by this device."
+        ),
     ]
     """
-    Total number of transactions processed by this device.
+    Total number of approved transactions processed by this device.
     """
 
     volume_processed: typing_extensions.Annotated[
@@ -296,11 +329,11 @@ class DeviceQueryRecord(UniversalBaseModel):
         FieldMetadata(alias="volumeProcessed"),
         pydantic.Field(
             alias="volumeProcessed",
-            description="Total volume processed by this device, as the sum of net transaction amounts.",
+            description="Total volume processed by this device, as the sum of net amounts of approved transactions.",
         ),
     ]
     """
-    Total volume processed by this device, as the sum of net transaction amounts.
+    Total volume processed by this device, as the sum of net amounts of approved transactions.
     """
 
     if IS_PYDANTIC_V2:

@@ -3,11 +3,8 @@
 import typing
 
 from ..core.api_error import ApiError
-from ..types.v_2_declined_transaction_response_wrapper import V2DeclinedTransactionResponseWrapper
 
 
 class PaymentRequiredError(ApiError):
-    def __init__(
-        self, body: V2DeclinedTransactionResponseWrapper, headers: typing.Optional[typing.Dict[str, str]] = None
-    ):
+    def __init__(self, body: typing.Any, headers: typing.Optional[typing.Dict[str, str]] = None):
         super().__init__(status_code=402, headers=headers, body=body)

@@ -5,7 +5,11 @@ import typing
 from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.request_options import RequestOptions
 from ..types.device_challenge_response import DeviceChallengeResponse
+from ..types.device_lifecycle_response import DeviceLifecycleResponse
 from .raw_client import AsyncRawDeviceClient, RawDeviceClient
+
+# this is used as the default value for optional parameters
+OMIT = typing.cast(typing.Any, ...)
 
 
 class DeviceClient:
@@ -66,6 +70,175 @@ class DeviceClient:
         )
         """
         _response = self._raw_client.challenge(entry, request_options=request_options)
+        return _response.data
+
+    def update_status(
+        self, entry: str, device_id: str, *, device_status: int, request_options: typing.Optional[RequestOptions] = None
+    ) -> DeviceLifecycleResponse:
+        """
+        Deactivates or activates a semi-integrated or standalone device that
+        Payabli manages, such as an AXIUM device. Set `deviceStatus` to `0` to
+        deactivate the device, or to `1` to activate it again.
+
+        A deactivated device keeps its registration and history, but it refuses
+        new sales and authorizations with error `E7070`. You can deactivate a
+        device that's `Active` or `Pending`, and activate a device that's
+        `Inactive`. Any other change returns `409`.
+
+        To remove a device from its paypoint for good, unregister it instead.
+        See [Manage AXIUM devices](/guides/pay-in-developer-devices-axium-manage).
+
+        Requires one of the `device_operation`, `device_update`, or
+        `pos_create` permissions.
+
+        Parameters
+        ----------
+        entry : str
+            The paypoint's entrypoint identifier. [Learn more](/developers/api-reference/api-overview#entrypoint-vs-entry)
+
+        device_id : str
+            The device's ID.
+
+        device_status : int
+            The status to move the device to:
+
+            - `0`: Inactive. Deactivates the device.
+            - `1`: Active. Activates a deactivated device.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        DeviceLifecycleResponse
+            Success
+
+        Examples
+        --------
+        from payabli import payabli
+
+        client = payabli(
+            client_id="YOUR_CLIENT_ID",
+            client_secret="YOUR_CLIENT_SECRET",
+        )
+        client.device.update_status(
+            entry="8cfec329267",
+            device_id="499585-389fj484-3jcj8hj3",
+            device_status=0,
+        )
+        """
+        _response = self._raw_client.update_status(
+            entry, device_id, device_status=device_status, request_options=request_options
+        )
+        return _response.data
+
+    def unregister(
+        self, entry: str, device_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> DeviceLifecycleResponse:
+        """
+        Starts unregistering a semi-integrated or standalone device that
+        Payabli manages, such as an AXIUM device. You can unregister a device
+        that's `Active` or `Inactive`.
+
+        Payabli sends the unregister command to the device and moves it to
+        `Unregistering` (`4`). The device can't take payments from this point.
+        When the device next connects and confirms, it moves to `Unregistered`
+        (`5`). If the device will never connect again, for example because it's
+        lost, use
+        [Force unregister a device](/developers/api-reference/device/force-unregister-device)
+        to move it to `Unregistered`.
+
+        You can't undo an unregistration. To use the device again, register it
+        with a new activation code. Payabli adds it as a new device with a new
+        `deviceId`.
+
+        Sending this request for a device that's already `Unregistering` or
+        `Unregistered` changes nothing and returns `200` with the device's
+        current status.
+
+        Requires one of the `device_delete` or `pos_delete` permissions.
+
+        Parameters
+        ----------
+        entry : str
+            The paypoint's entrypoint identifier. [Learn more](/developers/api-reference/api-overview#entrypoint-vs-entry)
+
+        device_id : str
+            The device's ID.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        DeviceLifecycleResponse
+            Success
+
+        Examples
+        --------
+        from payabli import payabli
+
+        client = payabli(
+            client_id="YOUR_CLIENT_ID",
+            client_secret="YOUR_CLIENT_SECRET",
+        )
+        client.device.unregister(
+            entry="8cfec329267",
+            device_id="499585-389fj484-3jcj8hj3",
+        )
+        """
+        _response = self._raw_client.unregister(entry, device_id, request_options=request_options)
+        return _response.data
+
+    def force_unregister(
+        self, entry: str, device_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> DeviceLifecycleResponse:
+        """
+        Finishes unregistering a device that's stuck in `Unregistering` (`4`)
+        without waiting for the device to confirm. Use it only for a device you
+        no longer have, for example because it's lost. The device moves to
+        `Unregistered` (`5`), and its credentials are revoked right away. The
+        device can't be activated again, the same as after a normal
+        unregistration. To use it again, register it with a new activation
+        code. If you still have the device, keep it connected so it can confirm
+        the unregistration instead.
+
+        Start the unregistration with
+        [Unregister a device](/developers/api-reference/device/unregister-device)
+        first. A device in any other status returns `409`.
+
+        Requires one of the `device_delete` or `pos_delete` permissions.
+
+        Parameters
+        ----------
+        entry : str
+            The paypoint's entrypoint identifier. [Learn more](/developers/api-reference/api-overview#entrypoint-vs-entry)
+
+        device_id : str
+            The device's ID.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        DeviceLifecycleResponse
+            Success
+
+        Examples
+        --------
+        from payabli import payabli
+
+        client = payabli(
+            client_id="YOUR_CLIENT_ID",
+            client_secret="YOUR_CLIENT_SECRET",
+        )
+        client.device.force_unregister(
+            entry="8cfec329267",
+            device_id="499585-389fj484-3jcj8hj3",
+        )
+        """
+        _response = self._raw_client.force_unregister(entry, device_id, request_options=request_options)
         return _response.data
 
 
@@ -135,4 +308,197 @@ class AsyncDeviceClient:
         asyncio.run(main())
         """
         _response = await self._raw_client.challenge(entry, request_options=request_options)
+        return _response.data
+
+    async def update_status(
+        self, entry: str, device_id: str, *, device_status: int, request_options: typing.Optional[RequestOptions] = None
+    ) -> DeviceLifecycleResponse:
+        """
+        Deactivates or activates a semi-integrated or standalone device that
+        Payabli manages, such as an AXIUM device. Set `deviceStatus` to `0` to
+        deactivate the device, or to `1` to activate it again.
+
+        A deactivated device keeps its registration and history, but it refuses
+        new sales and authorizations with error `E7070`. You can deactivate a
+        device that's `Active` or `Pending`, and activate a device that's
+        `Inactive`. Any other change returns `409`.
+
+        To remove a device from its paypoint for good, unregister it instead.
+        See [Manage AXIUM devices](/guides/pay-in-developer-devices-axium-manage).
+
+        Requires one of the `device_operation`, `device_update`, or
+        `pos_create` permissions.
+
+        Parameters
+        ----------
+        entry : str
+            The paypoint's entrypoint identifier. [Learn more](/developers/api-reference/api-overview#entrypoint-vs-entry)
+
+        device_id : str
+            The device's ID.
+
+        device_status : int
+            The status to move the device to:
+
+            - `0`: Inactive. Deactivates the device.
+            - `1`: Active. Activates a deactivated device.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        DeviceLifecycleResponse
+            Success
+
+        Examples
+        --------
+        import asyncio
+
+        from payabli import Asyncpayabli
+
+        client = Asyncpayabli(
+            client_id="YOUR_CLIENT_ID",
+            client_secret="YOUR_CLIENT_SECRET",
+        )
+
+
+        async def main() -> None:
+            await client.device.update_status(
+                entry="8cfec329267",
+                device_id="499585-389fj484-3jcj8hj3",
+                device_status=0,
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.update_status(
+            entry, device_id, device_status=device_status, request_options=request_options
+        )
+        return _response.data
+
+    async def unregister(
+        self, entry: str, device_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> DeviceLifecycleResponse:
+        """
+        Starts unregistering a semi-integrated or standalone device that
+        Payabli manages, such as an AXIUM device. You can unregister a device
+        that's `Active` or `Inactive`.
+
+        Payabli sends the unregister command to the device and moves it to
+        `Unregistering` (`4`). The device can't take payments from this point.
+        When the device next connects and confirms, it moves to `Unregistered`
+        (`5`). If the device will never connect again, for example because it's
+        lost, use
+        [Force unregister a device](/developers/api-reference/device/force-unregister-device)
+        to move it to `Unregistered`.
+
+        You can't undo an unregistration. To use the device again, register it
+        with a new activation code. Payabli adds it as a new device with a new
+        `deviceId`.
+
+        Sending this request for a device that's already `Unregistering` or
+        `Unregistered` changes nothing and returns `200` with the device's
+        current status.
+
+        Requires one of the `device_delete` or `pos_delete` permissions.
+
+        Parameters
+        ----------
+        entry : str
+            The paypoint's entrypoint identifier. [Learn more](/developers/api-reference/api-overview#entrypoint-vs-entry)
+
+        device_id : str
+            The device's ID.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        DeviceLifecycleResponse
+            Success
+
+        Examples
+        --------
+        import asyncio
+
+        from payabli import Asyncpayabli
+
+        client = Asyncpayabli(
+            client_id="YOUR_CLIENT_ID",
+            client_secret="YOUR_CLIENT_SECRET",
+        )
+
+
+        async def main() -> None:
+            await client.device.unregister(
+                entry="8cfec329267",
+                device_id="499585-389fj484-3jcj8hj3",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.unregister(entry, device_id, request_options=request_options)
+        return _response.data
+
+    async def force_unregister(
+        self, entry: str, device_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> DeviceLifecycleResponse:
+        """
+        Finishes unregistering a device that's stuck in `Unregistering` (`4`)
+        without waiting for the device to confirm. Use it only for a device you
+        no longer have, for example because it's lost. The device moves to
+        `Unregistered` (`5`), and its credentials are revoked right away. The
+        device can't be activated again, the same as after a normal
+        unregistration. To use it again, register it with a new activation
+        code. If you still have the device, keep it connected so it can confirm
+        the unregistration instead.
+
+        Start the unregistration with
+        [Unregister a device](/developers/api-reference/device/unregister-device)
+        first. A device in any other status returns `409`.
+
+        Requires one of the `device_delete` or `pos_delete` permissions.
+
+        Parameters
+        ----------
+        entry : str
+            The paypoint's entrypoint identifier. [Learn more](/developers/api-reference/api-overview#entrypoint-vs-entry)
+
+        device_id : str
+            The device's ID.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        DeviceLifecycleResponse
+            Success
+
+        Examples
+        --------
+        import asyncio
+
+        from payabli import Asyncpayabli
+
+        client = Asyncpayabli(
+            client_id="YOUR_CLIENT_ID",
+            client_secret="YOUR_CLIENT_SECRET",
+        )
+
+
+        async def main() -> None:
+            await client.device.force_unregister(
+                entry="8cfec329267",
+                device_id="499585-389fj484-3jcj8hj3",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.force_unregister(entry, device_id, request_options=request_options)
         return _response.data

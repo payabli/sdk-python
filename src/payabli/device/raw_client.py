@@ -10,11 +10,18 @@ from ..core.jsonable_encoder import encode_path_param
 from ..core.parse_error import ParsingError
 from ..core.pydantic_utilities import parse_obj_as
 from ..core.request_options import RequestOptions
+from ..errors.bad_request_error import BadRequestError
+from ..errors.conflict_error import ConflictError
 from ..errors.internal_server_error import InternalServerError
+from ..errors.not_found_error import NotFoundError
 from ..errors.unauthorized_error import UnauthorizedError
 from ..types.device_challenge_response import DeviceChallengeResponse
+from ..types.device_lifecycle_response import DeviceLifecycleResponse
 from ..types.payabli_error_body import PayabliErrorBody
 from pydantic import ValidationError
+
+# this is used as the default value for optional parameters
+OMIT = typing.cast(typing.Any, ...)
 
 
 class RawDeviceClient:
@@ -77,6 +84,384 @@ class RawDeviceClient:
                         PayabliErrorBody,
                         parse_obj_as(
                             type_=PayabliErrorBody,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    def update_status(
+        self, entry: str, device_id: str, *, device_status: int, request_options: typing.Optional[RequestOptions] = None
+    ) -> HttpResponse[DeviceLifecycleResponse]:
+        """
+        Deactivates or activates a semi-integrated or standalone device that
+        Payabli manages, such as an AXIUM device. Set `deviceStatus` to `0` to
+        deactivate the device, or to `1` to activate it again.
+
+        A deactivated device keeps its registration and history, but it refuses
+        new sales and authorizations with error `E7070`. You can deactivate a
+        device that's `Active` or `Pending`, and activate a device that's
+        `Inactive`. Any other change returns `409`.
+
+        To remove a device from its paypoint for good, unregister it instead.
+        See [Manage AXIUM devices](/guides/pay-in-developer-devices-axium-manage).
+
+        Requires one of the `device_operation`, `device_update`, or
+        `pos_create` permissions.
+
+        Parameters
+        ----------
+        entry : str
+            The paypoint's entrypoint identifier. [Learn more](/developers/api-reference/api-overview#entrypoint-vs-entry)
+
+        device_id : str
+            The device's ID.
+
+        device_status : int
+            The status to move the device to:
+
+            - `0`: Inactive. Deactivates the device.
+            - `1`: Active. Activates a deactivated device.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[DeviceLifecycleResponse]
+            Success
+        """
+        _endpoint_auth_headers = self._client_wrapper.get_auth_headers_for_endpoint(
+            security=[{"BearerAuth": []}, {"APIKeyAuth": []}]
+        )
+        _response = self._client_wrapper.httpx_client.request(
+            f"Device/status/{encode_path_param(entry)}/{encode_path_param(device_id)}",
+            method="PATCH",
+            json={
+                "deviceStatus": device_status,
+            },
+            headers={
+                **_endpoint_auth_headers,
+                "content-type": "application/json",
+            },
+            request_options=request_options,
+            omit=OMIT,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    DeviceLifecycleResponse,
+                    parse_obj_as(
+                        type_=DeviceLifecycleResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        PayabliErrorBody,
+                        parse_obj_as(
+                            type_=PayabliErrorBody,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 409:
+                raise ConflictError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    def unregister(
+        self, entry: str, device_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> HttpResponse[DeviceLifecycleResponse]:
+        """
+        Starts unregistering a semi-integrated or standalone device that
+        Payabli manages, such as an AXIUM device. You can unregister a device
+        that's `Active` or `Inactive`.
+
+        Payabli sends the unregister command to the device and moves it to
+        `Unregistering` (`4`). The device can't take payments from this point.
+        When the device next connects and confirms, it moves to `Unregistered`
+        (`5`). If the device will never connect again, for example because it's
+        lost, use
+        [Force unregister a device](/developers/api-reference/device/force-unregister-device)
+        to move it to `Unregistered`.
+
+        You can't undo an unregistration. To use the device again, register it
+        with a new activation code. Payabli adds it as a new device with a new
+        `deviceId`.
+
+        Sending this request for a device that's already `Unregistering` or
+        `Unregistered` changes nothing and returns `200` with the device's
+        current status.
+
+        Requires one of the `device_delete` or `pos_delete` permissions.
+
+        Parameters
+        ----------
+        entry : str
+            The paypoint's entrypoint identifier. [Learn more](/developers/api-reference/api-overview#entrypoint-vs-entry)
+
+        device_id : str
+            The device's ID.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[DeviceLifecycleResponse]
+            Success
+        """
+        _endpoint_auth_headers = self._client_wrapper.get_auth_headers_for_endpoint(
+            security=[{"BearerAuth": []}, {"APIKeyAuth": []}]
+        )
+        _response = self._client_wrapper.httpx_client.request(
+            f"Device/unregister/{encode_path_param(entry)}/{encode_path_param(device_id)}",
+            method="POST",
+            headers={
+                **_endpoint_auth_headers,
+            },
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    DeviceLifecycleResponse,
+                    parse_obj_as(
+                        type_=DeviceLifecycleResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        PayabliErrorBody,
+                        parse_obj_as(
+                            type_=PayabliErrorBody,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 409:
+                raise ConflictError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    def force_unregister(
+        self, entry: str, device_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> HttpResponse[DeviceLifecycleResponse]:
+        """
+        Finishes unregistering a device that's stuck in `Unregistering` (`4`)
+        without waiting for the device to confirm. Use it only for a device you
+        no longer have, for example because it's lost. The device moves to
+        `Unregistered` (`5`), and its credentials are revoked right away. The
+        device can't be activated again, the same as after a normal
+        unregistration. To use it again, register it with a new activation
+        code. If you still have the device, keep it connected so it can confirm
+        the unregistration instead.
+
+        Start the unregistration with
+        [Unregister a device](/developers/api-reference/device/unregister-device)
+        first. A device in any other status returns `409`.
+
+        Requires one of the `device_delete` or `pos_delete` permissions.
+
+        Parameters
+        ----------
+        entry : str
+            The paypoint's entrypoint identifier. [Learn more](/developers/api-reference/api-overview#entrypoint-vs-entry)
+
+        device_id : str
+            The device's ID.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[DeviceLifecycleResponse]
+            Success
+        """
+        _endpoint_auth_headers = self._client_wrapper.get_auth_headers_for_endpoint(
+            security=[{"BearerAuth": []}, {"APIKeyAuth": []}]
+        )
+        _response = self._client_wrapper.httpx_client.request(
+            f"Device/unregister/force/{encode_path_param(entry)}/{encode_path_param(device_id)}",
+            method="POST",
+            headers={
+                **_endpoint_auth_headers,
+            },
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    DeviceLifecycleResponse,
+                    parse_obj_as(
+                        type_=DeviceLifecycleResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        PayabliErrorBody,
+                        parse_obj_as(
+                            type_=PayabliErrorBody,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 409:
+                raise ConflictError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -164,6 +549,384 @@ class AsyncRawDeviceClient:
                         PayabliErrorBody,
                         parse_obj_as(
                             type_=PayabliErrorBody,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    async def update_status(
+        self, entry: str, device_id: str, *, device_status: int, request_options: typing.Optional[RequestOptions] = None
+    ) -> AsyncHttpResponse[DeviceLifecycleResponse]:
+        """
+        Deactivates or activates a semi-integrated or standalone device that
+        Payabli manages, such as an AXIUM device. Set `deviceStatus` to `0` to
+        deactivate the device, or to `1` to activate it again.
+
+        A deactivated device keeps its registration and history, but it refuses
+        new sales and authorizations with error `E7070`. You can deactivate a
+        device that's `Active` or `Pending`, and activate a device that's
+        `Inactive`. Any other change returns `409`.
+
+        To remove a device from its paypoint for good, unregister it instead.
+        See [Manage AXIUM devices](/guides/pay-in-developer-devices-axium-manage).
+
+        Requires one of the `device_operation`, `device_update`, or
+        `pos_create` permissions.
+
+        Parameters
+        ----------
+        entry : str
+            The paypoint's entrypoint identifier. [Learn more](/developers/api-reference/api-overview#entrypoint-vs-entry)
+
+        device_id : str
+            The device's ID.
+
+        device_status : int
+            The status to move the device to:
+
+            - `0`: Inactive. Deactivates the device.
+            - `1`: Active. Activates a deactivated device.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[DeviceLifecycleResponse]
+            Success
+        """
+        _endpoint_auth_headers = await self._client_wrapper.async_get_auth_headers_for_endpoint(
+            security=[{"BearerAuth": []}, {"APIKeyAuth": []}]
+        )
+        _response = await self._client_wrapper.httpx_client.request(
+            f"Device/status/{encode_path_param(entry)}/{encode_path_param(device_id)}",
+            method="PATCH",
+            json={
+                "deviceStatus": device_status,
+            },
+            headers={
+                **_endpoint_auth_headers,
+                "content-type": "application/json",
+            },
+            request_options=request_options,
+            omit=OMIT,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    DeviceLifecycleResponse,
+                    parse_obj_as(
+                        type_=DeviceLifecycleResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        PayabliErrorBody,
+                        parse_obj_as(
+                            type_=PayabliErrorBody,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 409:
+                raise ConflictError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    async def unregister(
+        self, entry: str, device_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> AsyncHttpResponse[DeviceLifecycleResponse]:
+        """
+        Starts unregistering a semi-integrated or standalone device that
+        Payabli manages, such as an AXIUM device. You can unregister a device
+        that's `Active` or `Inactive`.
+
+        Payabli sends the unregister command to the device and moves it to
+        `Unregistering` (`4`). The device can't take payments from this point.
+        When the device next connects and confirms, it moves to `Unregistered`
+        (`5`). If the device will never connect again, for example because it's
+        lost, use
+        [Force unregister a device](/developers/api-reference/device/force-unregister-device)
+        to move it to `Unregistered`.
+
+        You can't undo an unregistration. To use the device again, register it
+        with a new activation code. Payabli adds it as a new device with a new
+        `deviceId`.
+
+        Sending this request for a device that's already `Unregistering` or
+        `Unregistered` changes nothing and returns `200` with the device's
+        current status.
+
+        Requires one of the `device_delete` or `pos_delete` permissions.
+
+        Parameters
+        ----------
+        entry : str
+            The paypoint's entrypoint identifier. [Learn more](/developers/api-reference/api-overview#entrypoint-vs-entry)
+
+        device_id : str
+            The device's ID.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[DeviceLifecycleResponse]
+            Success
+        """
+        _endpoint_auth_headers = await self._client_wrapper.async_get_auth_headers_for_endpoint(
+            security=[{"BearerAuth": []}, {"APIKeyAuth": []}]
+        )
+        _response = await self._client_wrapper.httpx_client.request(
+            f"Device/unregister/{encode_path_param(entry)}/{encode_path_param(device_id)}",
+            method="POST",
+            headers={
+                **_endpoint_auth_headers,
+            },
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    DeviceLifecycleResponse,
+                    parse_obj_as(
+                        type_=DeviceLifecycleResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        PayabliErrorBody,
+                        parse_obj_as(
+                            type_=PayabliErrorBody,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 409:
+                raise ConflictError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    async def force_unregister(
+        self, entry: str, device_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> AsyncHttpResponse[DeviceLifecycleResponse]:
+        """
+        Finishes unregistering a device that's stuck in `Unregistering` (`4`)
+        without waiting for the device to confirm. Use it only for a device you
+        no longer have, for example because it's lost. The device moves to
+        `Unregistered` (`5`), and its credentials are revoked right away. The
+        device can't be activated again, the same as after a normal
+        unregistration. To use it again, register it with a new activation
+        code. If you still have the device, keep it connected so it can confirm
+        the unregistration instead.
+
+        Start the unregistration with
+        [Unregister a device](/developers/api-reference/device/unregister-device)
+        first. A device in any other status returns `409`.
+
+        Requires one of the `device_delete` or `pos_delete` permissions.
+
+        Parameters
+        ----------
+        entry : str
+            The paypoint's entrypoint identifier. [Learn more](/developers/api-reference/api-overview#entrypoint-vs-entry)
+
+        device_id : str
+            The device's ID.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[DeviceLifecycleResponse]
+            Success
+        """
+        _endpoint_auth_headers = await self._client_wrapper.async_get_auth_headers_for_endpoint(
+            security=[{"BearerAuth": []}, {"APIKeyAuth": []}]
+        )
+        _response = await self._client_wrapper.httpx_client.request(
+            f"Device/unregister/force/{encode_path_param(entry)}/{encode_path_param(device_id)}",
+            method="POST",
+            headers={
+                **_endpoint_auth_headers,
+            },
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    DeviceLifecycleResponse,
+                    parse_obj_as(
+                        type_=DeviceLifecycleResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        PayabliErrorBody,
+                        parse_obj_as(
+                            type_=PayabliErrorBody,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 409:
+                raise ConflictError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),

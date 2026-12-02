@@ -14,12 +14,14 @@ class CapturePaymentDetails(UniversalBaseModel):
         FieldMetadata(alias="totalAmount"),
         pydantic.Field(
             alias="totalAmount",
-            description="Total amount to be captured, including the `serviceFee` amount. The amount can't be greater the original\ntotal amount of the transaction, and can't be more than 15% lower than the original amount.",
+            description="Total amount to capture, including the `serviceFee` amount. The amount\nmust be greater than zero and can't be greater than the authorized\namount. The net amount (`totalAmount` minus `serviceFee`) must also be\ngreater than zero.",
         ),
     ]
     """
-    Total amount to be captured, including the `serviceFee` amount. The amount can't be greater the original
-    total amount of the transaction, and can't be more than 15% lower than the original amount.
+    Total amount to capture, including the `serviceFee` amount. The amount
+    must be greater than zero and can't be greater than the authorized
+    amount. The net amount (`totalAmount` minus `serviceFee`) must also be
+    greater than zero.
     """
 
     service_fee: typing_extensions.Annotated[

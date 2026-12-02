@@ -14,6 +14,7 @@ from ..types.query_batches_out_response import QueryBatchesOutResponse
 from ..types.query_batches_response import QueryBatchesResponse
 from ..types.query_chargebacks_response import QueryChargebacksResponse
 from ..types.query_customer_response import QueryCustomerResponse
+from ..types.query_device_order_response import QueryDeviceOrderResponse
 from ..types.query_device_response import QueryDeviceResponse
 from ..types.query_entrypoint_response import QueryEntrypointResponse
 from ..types.query_payout_subscription_response import QueryPayoutSubscriptionResponse
@@ -97,7 +98,7 @@ class QueryClient:
             **Accepted field names:**
 
             - `settlementDate` (gt, ge, lt, le, eq, ne)
-            - `depositDate` (gt, ge, lt, le, eq, ne)
+            - `depositDate` (gt, ge, lt, le, eq, ne): the date the funds were deposited. A released payment matches the deposit date of the batch it's funded in, not its original batch. See [Held and released payments](/guides/pay-in-batches-funding-overview#held-and-released-payments).
             - `transId`  (ne, eq, ct, nct)
             - `gatewayTransId`  (ne, eq, ct, nct)
             - `method`   (in, nin, eq, ne)
@@ -236,7 +237,7 @@ class QueryClient:
             **Accepted field names:**
 
             - `settlementDate` (gt, ge, lt, le, eq, ne)
-            - `depositDate` (gt, ge, lt, le, eq, ne)
+            - `depositDate` (gt, ge, lt, le, eq, ne): the date the funds were deposited. A released payment matches the deposit date of the batch it's funded in, not its original batch. See [Held and released payments](/guides/pay-in-batches-funding-overview#held-and-released-payments).
             - `transId`  (ne, eq, ct, nct)
             - `gatewayTransId`  (ne, eq, ct, nct)
             - `method`   (in, nin, eq, ne)
@@ -1298,7 +1299,7 @@ class QueryClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> QueryDeviceResponse:
         """
-        Returns a list of cloud and AXIUM devices for a single paypoint. Use filters to limit results. Include the `exportFormat` query parameter to return the results as a file instead of a JSON response.
+        Returns a list of cloud and AXIUM devices for a single paypoint. Use filters to limit results. Include the `exportFormat` query parameter to return the results as a file instead of a JSON response. This endpoint requires the `pos_read` permission.
 
         Parameters
         ----------
@@ -1306,13 +1307,18 @@ class QueryClient:
             The entity's entrypoint identifier. [Learn more](/developers/api-reference/api-overview#entrypoint-vs-entry)
 
         export_format : typing.Optional[ExportFormat]
-            Export format for file downloads. When specified, returns data as a file instead of JSON.
+            Export format for file downloads. When specified, returns data as a
+            file instead of JSON. An export includes every matching record and
+            ignores `fromRecord`. If more than 30,000 records match, or you send
+            a `limitRecord` above 30,000, the request returns `400`.
 
         from_record : typing.Optional[int]
             The number of records to skip before starting to collect the result set.
 
         limit_record : typing.Optional[int]
-            Max number of records to return for the query. Use `0` or negative value to return all records.
+            Max number of records to return for the query. Defaults to 20. Use
+            `0` or a negative value to return all matching records. A value that
+            isn't an integer returns `400`.
 
         parameters : typing.Optional[typing.Dict[str, typing.Optional[str]]]
             Collection of field names, conditions, and values used to filter
@@ -1353,11 +1359,15 @@ class QueryClient:
 
             - `registrationCode` (eq, ne, ct, nct)
 
-            - `status` (eq, ne, in, nin)
+            - `status` (eq, ne, in, nin). Accepts the `deviceStatus` values: `0` (Inactive), `1` (Active), `2` (Pending), `3` (Superseded), `4` (Unregistering), or `5` (Unregistered). You can also send the status name, such as `status=Active`, in any letter case. Use `status=1` to return active devices, which are registered and eligible to process transactions. Active devices can be `online`, `busy`, or `offline`, so check each record's `operationalStatus` for `online` before you send a transaction.
 
-            - `deviceType` (eq, ne, in, nin)
+            - `deviceType` (eq, ne, in, nin). Accepts `0` (`None`), `1` (`SemiIntegrated`), `2` (`Standalone`), or `3` (`Softpos`). You can also send the type name, such as `deviceType=Standalone`.
 
-            - `deviceOs` (eq, ne, in, nin)
+            - `deviceOs` (eq, ne, in, nin). Accepts `0` (None), `1` (iOS), or `2` (Android).
+
+            - `appVersion` (eq, ne, ct, nct)
+
+            - `osVersion` (eq, ne, ct, nct)
 
             - `activationAttempts` (eq, ne, gt, ge, lt, le)
 
@@ -1415,7 +1425,11 @@ class QueryClient:
             - `nin` => not inside array
 
         sort_by : typing.Optional[str]
-            The field name to use for sorting results. Use `desc(field_name)` to sort descending by `field_name`, and use `asc(field_name)` to sort ascending by `field_name`.
+            The field name to use for sorting results. Use `desc(field_name)` to
+            sort descending by `field_name`, and use `asc(field_name)` to sort
+            ascending by `field_name`. Use a filter field name, such as
+            `createdDate`, not a response field name, such as `createdAt`. The
+            query ignores a field name it doesn't recognize.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -1437,7 +1451,7 @@ class QueryClient:
             entry="8cfec329267",
             from_record=0,
             limit_record=20,
-            sort_by="desc(createdAt)",
+            sort_by="desc(createdDate)",
         )
         """
         _response = self._raw_client.list_devices(
@@ -1463,7 +1477,7 @@ class QueryClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> QueryDeviceResponse:
         """
-        Returns a list of cloud and AXIUM devices for a single organization. Use filters to limit results. Include the `exportFormat` query parameter to return the results as a file instead of a JSON response.
+        Returns a list of cloud and AXIUM devices for a single organization. Use filters to limit results. Include the `exportFormat` query parameter to return the results as a file instead of a JSON response. This endpoint requires the `pos_read` permission.
 
         Parameters
         ----------
@@ -1471,13 +1485,18 @@ class QueryClient:
             The numeric identifier for organization, assigned by Payabli.
 
         export_format : typing.Optional[ExportFormat]
-            Export format for file downloads. When specified, returns data as a file instead of JSON.
+            Export format for file downloads. When specified, returns data as a
+            file instead of JSON. An export includes every matching record and
+            ignores `fromRecord`. If more than 30,000 records match, or you send
+            a `limitRecord` above 30,000, the request returns `400`.
 
         from_record : typing.Optional[int]
             The number of records to skip before starting to collect the result set.
 
         limit_record : typing.Optional[int]
-            Max number of records to return for the query. Use `0` or negative value to return all records.
+            Max number of records to return for the query. Defaults to 20. Use
+            `0` or a negative value to return all matching records. A value that
+            isn't an integer returns `400`.
 
         parameters : typing.Optional[typing.Dict[str, typing.Optional[str]]]
             Collection of field names, conditions, and values used to filter
@@ -1518,11 +1537,15 @@ class QueryClient:
 
             - `registrationCode` (eq, ne, ct, nct)
 
-            - `status` (eq, ne, in, nin)
+            - `status` (eq, ne, in, nin). Accepts the `deviceStatus` values: `0` (Inactive), `1` (Active), `2` (Pending), `3` (Superseded), `4` (Unregistering), or `5` (Unregistered). You can also send the status name, such as `status=Active`, in any letter case. Use `status=1` to return active devices, which are registered and eligible to process transactions. Active devices can be `online`, `busy`, or `offline`, so check each record's `operationalStatus` for `online` before you send a transaction.
 
-            - `deviceType` (eq, ne, in, nin)
+            - `deviceType` (eq, ne, in, nin). Accepts `0` (`None`), `1` (`SemiIntegrated`), `2` (`Standalone`), or `3` (`Softpos`). You can also send the type name, such as `deviceType=Standalone`.
 
-            - `deviceOs` (eq, ne, in, nin)
+            - `deviceOs` (eq, ne, in, nin). Accepts `0` (None), `1` (iOS), or `2` (Android).
+
+            - `appVersion` (eq, ne, ct, nct)
+
+            - `osVersion` (eq, ne, ct, nct)
 
             - `activationAttempts` (eq, ne, gt, ge, lt, le)
 
@@ -1580,7 +1603,11 @@ class QueryClient:
             - `nin` => not inside array
 
         sort_by : typing.Optional[str]
-            The field name to use for sorting results. Use `desc(field_name)` to sort descending by `field_name`, and use `asc(field_name)` to sort ascending by `field_name`.
+            The field name to use for sorting results. Use `desc(field_name)` to
+            sort descending by `field_name`, and use `asc(field_name)` to sort
+            ascending by `field_name`. Use a filter field name, such as
+            `createdDate`, not a response field name, such as `createdAt`. The
+            query ignores a field name it doesn't recognize.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -1602,10 +1629,276 @@ class QueryClient:
             org_id=900123,
             from_record=0,
             limit_record=20,
-            sort_by="desc(createdAt)",
+            sort_by="desc(createdDate)",
         )
         """
         _response = self._raw_client.list_devices_org(
+            org_id,
+            export_format=export_format,
+            from_record=from_record,
+            limit_record=limit_record,
+            parameters=parameters,
+            sort_by=sort_by,
+            request_options=request_options,
+        )
+        return _response.data
+
+    def list_device_orders(
+        self,
+        entry: Entry,
+        *,
+        export_format: typing.Optional[ExportFormat] = None,
+        from_record: typing.Optional[int] = None,
+        limit_record: typing.Optional[int] = None,
+        parameters: typing.Optional[typing.Dict[str, typing.Optional[str]]] = None,
+        sort_by: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> QueryDeviceOrderResponse:
+        """
+        Returns a list of device orders for a single paypoint. Use filters to limit results. Include the `exportFormat` query parameter to return the results as a file instead of a JSON response.
+
+        This endpoint requires the `deviceorder_read` permission.
+
+        Parameters
+        ----------
+        entry : Entry
+            The entity's entrypoint identifier. [Learn more](/developers/api-reference/api-overview#entrypoint-vs-entry)
+
+        export_format : typing.Optional[ExportFormat]
+            Export format for file downloads. When specified, returns data as a file instead of JSON.
+
+        from_record : typing.Optional[int]
+            The number of records to skip before starting to collect the result set.
+
+        limit_record : typing.Optional[int]
+            Max number of records to return for the query. Use `0` or negative value to return all records.
+
+        parameters : typing.Optional[typing.Dict[str, typing.Optional[str]]]
+            Collection of field names, conditions, and values used to filter
+            the query.
+
+            <Info>
+              **You must remove `parameters=` from the request before you send it, otherwise Payabli will ignore the filters.**
+
+              Because of a technical limitation, you can't make a request that includes filters from the API console on this page. The response won't be filtered. Instead, copy the request, remove `parameters=` and run the request in a different client, for example:
+
+              --url https://api-sandbox.payabli.com/api/Query/deviceOrders/8cfec329267?parameters=status(in)=Paid|Dispatched&limitRecord=20
+
+              should become:
+
+              --url https://api-sandbox.payabli.com/api/Query/deviceOrders/8cfec329267?status(in)=Paid|Dispatched&limitRecord=20
+            </Info>
+
+            See [Filters and Conditions
+            Reference](/developers/developer-guides/pay-ops-reporting-engine-overview#filters-and-conditions-reference)
+            for more information.
+
+            **Accepted field names:**
+
+            - `status` (eq, ne, ct, nct, in, nin)
+
+            - `paymentStatus` (eq, ne, ct, nct, in, nin)
+
+            - `orderNumber` (eq, ne, ct, nct, in, nin)
+
+            - `organizationId` (eq, ne, gt, ge, lt, le, in, nin)
+
+            - `paypointId` (eq, ne, gt, ge, lt, le, in, nin)
+
+            - `organizationName` (eq, ne, ct, nct, in, nin)
+
+            - `paypointName` (eq, ne, ct, nct, in, nin)
+
+            - `entryName` (eq, ne, ct, nct, in, nin)
+
+            - `trackingNumber` (eq, ne, ct, nct, in, nin)
+
+            - `orderDate` (gt, ge, lt, le, eq, ne)
+
+            - `deliveredAt` (gt, ge, lt, le, eq, ne)
+
+            - `total` (eq, ne, gt, ge, lt, le, in, nin)
+
+            **Accepted comparison operators:**
+
+            - `eq` or empty => equal
+
+            - `gt` => greater than
+
+            - `ge` => greater or equal
+
+            - `lt` => less than
+
+            - `le` => less or equal
+
+            - `ne` => not equal
+
+            - `ct` => contains
+
+            - `nct` => not contains
+
+            - `in` => inside array
+
+            - `nin` => not inside array
+
+        sort_by : typing.Optional[str]
+            The field name to use for sorting results. Use `desc(field_name)` to sort descending by `field_name`, and use `asc(field_name)` to sort ascending by `field_name`. Defaults to `desc(orderDate)`, newest orders first.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        QueryDeviceOrderResponse
+            Success
+
+        Examples
+        --------
+        from payabli import payabli
+
+        client = payabli(
+            client_id="YOUR_CLIENT_ID",
+            client_secret="YOUR_CLIENT_SECRET",
+        )
+        client.query.list_device_orders(
+            entry="8cfec329267",
+            limit_record=5,
+        )
+        """
+        _response = self._raw_client.list_device_orders(
+            entry,
+            export_format=export_format,
+            from_record=from_record,
+            limit_record=limit_record,
+            parameters=parameters,
+            sort_by=sort_by,
+            request_options=request_options,
+        )
+        return _response.data
+
+    def list_device_orders_org(
+        self,
+        org_id: int,
+        *,
+        export_format: typing.Optional[ExportFormat] = None,
+        from_record: typing.Optional[int] = None,
+        limit_record: typing.Optional[int] = None,
+        parameters: typing.Optional[typing.Dict[str, typing.Optional[str]]] = None,
+        sort_by: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> QueryDeviceOrderResponse:
+        """
+        Returns a list of device orders for a single organization. Use filters to limit results. Include the `exportFormat` query parameter to return the results as a file instead of a JSON response.
+
+        This endpoint requires the `deviceorder_read` permission.
+
+        Parameters
+        ----------
+        org_id : int
+            The numeric identifier for organization, assigned by Payabli.
+
+        export_format : typing.Optional[ExportFormat]
+            Export format for file downloads. When specified, returns data as a file instead of JSON.
+
+        from_record : typing.Optional[int]
+            The number of records to skip before starting to collect the result set.
+
+        limit_record : typing.Optional[int]
+            Max number of records to return for the query. Use `0` or negative value to return all records.
+
+        parameters : typing.Optional[typing.Dict[str, typing.Optional[str]]]
+            Collection of field names, conditions, and values used to filter
+            the query.
+
+            <Info>
+              **You must remove `parameters=` from the request before you send it, otherwise Payabli will ignore the filters.**
+
+              Because of a technical limitation, you can't make a request that includes filters from the API console on this page. The response won't be filtered. Instead, copy the request, remove `parameters=` and run the request in a different client, for example:
+
+              --url https://api-sandbox.payabli.com/api/Query/deviceOrders/org/900123?parameters=status(in)=Paid|Dispatched&limitRecord=20
+
+              should become:
+
+              --url https://api-sandbox.payabli.com/api/Query/deviceOrders/org/900123?status(in)=Paid|Dispatched&limitRecord=20
+            </Info>
+
+            See [Filters and Conditions
+            Reference](/developers/developer-guides/pay-ops-reporting-engine-overview#filters-and-conditions-reference)
+            for more information.
+
+            **Accepted field names:**
+
+            - `status` (eq, ne, ct, nct, in, nin)
+
+            - `paymentStatus` (eq, ne, ct, nct, in, nin)
+
+            - `orderNumber` (eq, ne, ct, nct, in, nin)
+
+            - `organizationId` (eq, ne, gt, ge, lt, le, in, nin)
+
+            - `paypointId` (eq, ne, gt, ge, lt, le, in, nin)
+
+            - `organizationName` (eq, ne, ct, nct, in, nin)
+
+            - `paypointName` (eq, ne, ct, nct, in, nin)
+
+            - `entryName` (eq, ne, ct, nct, in, nin)
+
+            - `trackingNumber` (eq, ne, ct, nct, in, nin)
+
+            - `orderDate` (gt, ge, lt, le, eq, ne)
+
+            - `deliveredAt` (gt, ge, lt, le, eq, ne)
+
+            - `total` (eq, ne, gt, ge, lt, le, in, nin)
+
+            **Accepted comparison operators:**
+
+            - `eq` or empty => equal
+
+            - `gt` => greater than
+
+            - `ge` => greater or equal
+
+            - `lt` => less than
+
+            - `le` => less or equal
+
+            - `ne` => not equal
+
+            - `ct` => contains
+
+            - `nct` => not contains
+
+            - `in` => inside array
+
+            - `nin` => not inside array
+
+        sort_by : typing.Optional[str]
+            The field name to use for sorting results. Use `desc(field_name)` to sort descending by `field_name`, and use `asc(field_name)` to sort ascending by `field_name`. Defaults to `desc(orderDate)`, newest orders first.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        QueryDeviceOrderResponse
+            Success
+
+        Examples
+        --------
+        from payabli import payabli
+
+        client = payabli(
+            client_id="YOUR_CLIENT_ID",
+            client_secret="YOUR_CLIENT_SECRET",
+        )
+        client.query.list_device_orders_org(
+            org_id=900123,
+            limit_record=5,
+        )
+        """
+        _response = self._raw_client.list_device_orders_org(
             org_id,
             export_format=export_format,
             from_record=from_record,
@@ -2585,7 +2878,7 @@ class QueryClient:
             **Accepted field names:**
 
             - `settlementDate` (gt, ge, lt, le, eq, ne)
-            - `depositDate` (gt, ge, lt, le, eq, ne)
+            - `depositDate` (gt, ge, lt, le, eq, ne): the date the funds were deposited. A released payment matches the deposit date of the batch it's funded in, not its original batch. See [Held and released payments](/guides/pay-in-batches-funding-overview#held-and-released-payments).
             - `transId`  (ne, eq, ct, nct)
             - `gatewayTransId`  (ne, eq, ct, nct)
             - `method`   (in, nin, eq, ne)
@@ -2725,7 +3018,7 @@ class QueryClient:
             **Accepted field names:**
 
             - `settlementDate` (gt, ge, lt, le, eq, ne)
-            - `depositDate` (gt, ge, lt, le, eq, ne)
+            - `depositDate` (gt, ge, lt, le, eq, ne): the date the funds were deposited. A released payment matches the deposit date of the batch it's funded in, not its original batch. See [Held and released payments](/guides/pay-in-batches-funding-overview#held-and-released-payments).
             - `transId`  (ne, eq, ct, nct)
             - `gatewayTransId`  (ne, eq, ct, nct)
             - `method`   (in, nin, eq, ne)
@@ -5221,7 +5514,7 @@ class AsyncQueryClient:
             **Accepted field names:**
 
             - `settlementDate` (gt, ge, lt, le, eq, ne)
-            - `depositDate` (gt, ge, lt, le, eq, ne)
+            - `depositDate` (gt, ge, lt, le, eq, ne): the date the funds were deposited. A released payment matches the deposit date of the batch it's funded in, not its original batch. See [Held and released payments](/guides/pay-in-batches-funding-overview#held-and-released-payments).
             - `transId`  (ne, eq, ct, nct)
             - `gatewayTransId`  (ne, eq, ct, nct)
             - `method`   (in, nin, eq, ne)
@@ -5368,7 +5661,7 @@ class AsyncQueryClient:
             **Accepted field names:**
 
             - `settlementDate` (gt, ge, lt, le, eq, ne)
-            - `depositDate` (gt, ge, lt, le, eq, ne)
+            - `depositDate` (gt, ge, lt, le, eq, ne): the date the funds were deposited. A released payment matches the deposit date of the batch it's funded in, not its original batch. See [Held and released payments](/guides/pay-in-batches-funding-overview#held-and-released-payments).
             - `transId`  (ne, eq, ct, nct)
             - `gatewayTransId`  (ne, eq, ct, nct)
             - `method`   (in, nin, eq, ne)
@@ -6502,7 +6795,7 @@ class AsyncQueryClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> QueryDeviceResponse:
         """
-        Returns a list of cloud and AXIUM devices for a single paypoint. Use filters to limit results. Include the `exportFormat` query parameter to return the results as a file instead of a JSON response.
+        Returns a list of cloud and AXIUM devices for a single paypoint. Use filters to limit results. Include the `exportFormat` query parameter to return the results as a file instead of a JSON response. This endpoint requires the `pos_read` permission.
 
         Parameters
         ----------
@@ -6510,13 +6803,18 @@ class AsyncQueryClient:
             The entity's entrypoint identifier. [Learn more](/developers/api-reference/api-overview#entrypoint-vs-entry)
 
         export_format : typing.Optional[ExportFormat]
-            Export format for file downloads. When specified, returns data as a file instead of JSON.
+            Export format for file downloads. When specified, returns data as a
+            file instead of JSON. An export includes every matching record and
+            ignores `fromRecord`. If more than 30,000 records match, or you send
+            a `limitRecord` above 30,000, the request returns `400`.
 
         from_record : typing.Optional[int]
             The number of records to skip before starting to collect the result set.
 
         limit_record : typing.Optional[int]
-            Max number of records to return for the query. Use `0` or negative value to return all records.
+            Max number of records to return for the query. Defaults to 20. Use
+            `0` or a negative value to return all matching records. A value that
+            isn't an integer returns `400`.
 
         parameters : typing.Optional[typing.Dict[str, typing.Optional[str]]]
             Collection of field names, conditions, and values used to filter
@@ -6557,11 +6855,15 @@ class AsyncQueryClient:
 
             - `registrationCode` (eq, ne, ct, nct)
 
-            - `status` (eq, ne, in, nin)
+            - `status` (eq, ne, in, nin). Accepts the `deviceStatus` values: `0` (Inactive), `1` (Active), `2` (Pending), `3` (Superseded), `4` (Unregistering), or `5` (Unregistered). You can also send the status name, such as `status=Active`, in any letter case. Use `status=1` to return active devices, which are registered and eligible to process transactions. Active devices can be `online`, `busy`, or `offline`, so check each record's `operationalStatus` for `online` before you send a transaction.
 
-            - `deviceType` (eq, ne, in, nin)
+            - `deviceType` (eq, ne, in, nin). Accepts `0` (`None`), `1` (`SemiIntegrated`), `2` (`Standalone`), or `3` (`Softpos`). You can also send the type name, such as `deviceType=Standalone`.
 
-            - `deviceOs` (eq, ne, in, nin)
+            - `deviceOs` (eq, ne, in, nin). Accepts `0` (None), `1` (iOS), or `2` (Android).
+
+            - `appVersion` (eq, ne, ct, nct)
+
+            - `osVersion` (eq, ne, ct, nct)
 
             - `activationAttempts` (eq, ne, gt, ge, lt, le)
 
@@ -6619,7 +6921,11 @@ class AsyncQueryClient:
             - `nin` => not inside array
 
         sort_by : typing.Optional[str]
-            The field name to use for sorting results. Use `desc(field_name)` to sort descending by `field_name`, and use `asc(field_name)` to sort ascending by `field_name`.
+            The field name to use for sorting results. Use `desc(field_name)` to
+            sort descending by `field_name`, and use `asc(field_name)` to sort
+            ascending by `field_name`. Use a filter field name, such as
+            `createdDate`, not a response field name, such as `createdAt`. The
+            query ignores a field name it doesn't recognize.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -6646,7 +6952,7 @@ class AsyncQueryClient:
                 entry="8cfec329267",
                 from_record=0,
                 limit_record=20,
-                sort_by="desc(createdAt)",
+                sort_by="desc(createdDate)",
             )
 
 
@@ -6675,7 +6981,7 @@ class AsyncQueryClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> QueryDeviceResponse:
         """
-        Returns a list of cloud and AXIUM devices for a single organization. Use filters to limit results. Include the `exportFormat` query parameter to return the results as a file instead of a JSON response.
+        Returns a list of cloud and AXIUM devices for a single organization. Use filters to limit results. Include the `exportFormat` query parameter to return the results as a file instead of a JSON response. This endpoint requires the `pos_read` permission.
 
         Parameters
         ----------
@@ -6683,13 +6989,18 @@ class AsyncQueryClient:
             The numeric identifier for organization, assigned by Payabli.
 
         export_format : typing.Optional[ExportFormat]
-            Export format for file downloads. When specified, returns data as a file instead of JSON.
+            Export format for file downloads. When specified, returns data as a
+            file instead of JSON. An export includes every matching record and
+            ignores `fromRecord`. If more than 30,000 records match, or you send
+            a `limitRecord` above 30,000, the request returns `400`.
 
         from_record : typing.Optional[int]
             The number of records to skip before starting to collect the result set.
 
         limit_record : typing.Optional[int]
-            Max number of records to return for the query. Use `0` or negative value to return all records.
+            Max number of records to return for the query. Defaults to 20. Use
+            `0` or a negative value to return all matching records. A value that
+            isn't an integer returns `400`.
 
         parameters : typing.Optional[typing.Dict[str, typing.Optional[str]]]
             Collection of field names, conditions, and values used to filter
@@ -6730,11 +7041,15 @@ class AsyncQueryClient:
 
             - `registrationCode` (eq, ne, ct, nct)
 
-            - `status` (eq, ne, in, nin)
+            - `status` (eq, ne, in, nin). Accepts the `deviceStatus` values: `0` (Inactive), `1` (Active), `2` (Pending), `3` (Superseded), `4` (Unregistering), or `5` (Unregistered). You can also send the status name, such as `status=Active`, in any letter case. Use `status=1` to return active devices, which are registered and eligible to process transactions. Active devices can be `online`, `busy`, or `offline`, so check each record's `operationalStatus` for `online` before you send a transaction.
 
-            - `deviceType` (eq, ne, in, nin)
+            - `deviceType` (eq, ne, in, nin). Accepts `0` (`None`), `1` (`SemiIntegrated`), `2` (`Standalone`), or `3` (`Softpos`). You can also send the type name, such as `deviceType=Standalone`.
 
-            - `deviceOs` (eq, ne, in, nin)
+            - `deviceOs` (eq, ne, in, nin). Accepts `0` (None), `1` (iOS), or `2` (Android).
+
+            - `appVersion` (eq, ne, ct, nct)
+
+            - `osVersion` (eq, ne, ct, nct)
 
             - `activationAttempts` (eq, ne, gt, ge, lt, le)
 
@@ -6792,7 +7107,11 @@ class AsyncQueryClient:
             - `nin` => not inside array
 
         sort_by : typing.Optional[str]
-            The field name to use for sorting results. Use `desc(field_name)` to sort descending by `field_name`, and use `asc(field_name)` to sort ascending by `field_name`.
+            The field name to use for sorting results. Use `desc(field_name)` to
+            sort descending by `field_name`, and use `asc(field_name)` to sort
+            ascending by `field_name`. Use a filter field name, such as
+            `createdDate`, not a response field name, such as `createdAt`. The
+            query ignores a field name it doesn't recognize.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -6819,13 +7138,295 @@ class AsyncQueryClient:
                 org_id=900123,
                 from_record=0,
                 limit_record=20,
-                sort_by="desc(createdAt)",
+                sort_by="desc(createdDate)",
             )
 
 
         asyncio.run(main())
         """
         _response = await self._raw_client.list_devices_org(
+            org_id,
+            export_format=export_format,
+            from_record=from_record,
+            limit_record=limit_record,
+            parameters=parameters,
+            sort_by=sort_by,
+            request_options=request_options,
+        )
+        return _response.data
+
+    async def list_device_orders(
+        self,
+        entry: Entry,
+        *,
+        export_format: typing.Optional[ExportFormat] = None,
+        from_record: typing.Optional[int] = None,
+        limit_record: typing.Optional[int] = None,
+        parameters: typing.Optional[typing.Dict[str, typing.Optional[str]]] = None,
+        sort_by: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> QueryDeviceOrderResponse:
+        """
+        Returns a list of device orders for a single paypoint. Use filters to limit results. Include the `exportFormat` query parameter to return the results as a file instead of a JSON response.
+
+        This endpoint requires the `deviceorder_read` permission.
+
+        Parameters
+        ----------
+        entry : Entry
+            The entity's entrypoint identifier. [Learn more](/developers/api-reference/api-overview#entrypoint-vs-entry)
+
+        export_format : typing.Optional[ExportFormat]
+            Export format for file downloads. When specified, returns data as a file instead of JSON.
+
+        from_record : typing.Optional[int]
+            The number of records to skip before starting to collect the result set.
+
+        limit_record : typing.Optional[int]
+            Max number of records to return for the query. Use `0` or negative value to return all records.
+
+        parameters : typing.Optional[typing.Dict[str, typing.Optional[str]]]
+            Collection of field names, conditions, and values used to filter
+            the query.
+
+            <Info>
+              **You must remove `parameters=` from the request before you send it, otherwise Payabli will ignore the filters.**
+
+              Because of a technical limitation, you can't make a request that includes filters from the API console on this page. The response won't be filtered. Instead, copy the request, remove `parameters=` and run the request in a different client, for example:
+
+              --url https://api-sandbox.payabli.com/api/Query/deviceOrders/8cfec329267?parameters=status(in)=Paid|Dispatched&limitRecord=20
+
+              should become:
+
+              --url https://api-sandbox.payabli.com/api/Query/deviceOrders/8cfec329267?status(in)=Paid|Dispatched&limitRecord=20
+            </Info>
+
+            See [Filters and Conditions
+            Reference](/developers/developer-guides/pay-ops-reporting-engine-overview#filters-and-conditions-reference)
+            for more information.
+
+            **Accepted field names:**
+
+            - `status` (eq, ne, ct, nct, in, nin)
+
+            - `paymentStatus` (eq, ne, ct, nct, in, nin)
+
+            - `orderNumber` (eq, ne, ct, nct, in, nin)
+
+            - `organizationId` (eq, ne, gt, ge, lt, le, in, nin)
+
+            - `paypointId` (eq, ne, gt, ge, lt, le, in, nin)
+
+            - `organizationName` (eq, ne, ct, nct, in, nin)
+
+            - `paypointName` (eq, ne, ct, nct, in, nin)
+
+            - `entryName` (eq, ne, ct, nct, in, nin)
+
+            - `trackingNumber` (eq, ne, ct, nct, in, nin)
+
+            - `orderDate` (gt, ge, lt, le, eq, ne)
+
+            - `deliveredAt` (gt, ge, lt, le, eq, ne)
+
+            - `total` (eq, ne, gt, ge, lt, le, in, nin)
+
+            **Accepted comparison operators:**
+
+            - `eq` or empty => equal
+
+            - `gt` => greater than
+
+            - `ge` => greater or equal
+
+            - `lt` => less than
+
+            - `le` => less or equal
+
+            - `ne` => not equal
+
+            - `ct` => contains
+
+            - `nct` => not contains
+
+            - `in` => inside array
+
+            - `nin` => not inside array
+
+        sort_by : typing.Optional[str]
+            The field name to use for sorting results. Use `desc(field_name)` to sort descending by `field_name`, and use `asc(field_name)` to sort ascending by `field_name`. Defaults to `desc(orderDate)`, newest orders first.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        QueryDeviceOrderResponse
+            Success
+
+        Examples
+        --------
+        import asyncio
+
+        from payabli import Asyncpayabli
+
+        client = Asyncpayabli(
+            client_id="YOUR_CLIENT_ID",
+            client_secret="YOUR_CLIENT_SECRET",
+        )
+
+
+        async def main() -> None:
+            await client.query.list_device_orders(
+                entry="8cfec329267",
+                limit_record=5,
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.list_device_orders(
+            entry,
+            export_format=export_format,
+            from_record=from_record,
+            limit_record=limit_record,
+            parameters=parameters,
+            sort_by=sort_by,
+            request_options=request_options,
+        )
+        return _response.data
+
+    async def list_device_orders_org(
+        self,
+        org_id: int,
+        *,
+        export_format: typing.Optional[ExportFormat] = None,
+        from_record: typing.Optional[int] = None,
+        limit_record: typing.Optional[int] = None,
+        parameters: typing.Optional[typing.Dict[str, typing.Optional[str]]] = None,
+        sort_by: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> QueryDeviceOrderResponse:
+        """
+        Returns a list of device orders for a single organization. Use filters to limit results. Include the `exportFormat` query parameter to return the results as a file instead of a JSON response.
+
+        This endpoint requires the `deviceorder_read` permission.
+
+        Parameters
+        ----------
+        org_id : int
+            The numeric identifier for organization, assigned by Payabli.
+
+        export_format : typing.Optional[ExportFormat]
+            Export format for file downloads. When specified, returns data as a file instead of JSON.
+
+        from_record : typing.Optional[int]
+            The number of records to skip before starting to collect the result set.
+
+        limit_record : typing.Optional[int]
+            Max number of records to return for the query. Use `0` or negative value to return all records.
+
+        parameters : typing.Optional[typing.Dict[str, typing.Optional[str]]]
+            Collection of field names, conditions, and values used to filter
+            the query.
+
+            <Info>
+              **You must remove `parameters=` from the request before you send it, otherwise Payabli will ignore the filters.**
+
+              Because of a technical limitation, you can't make a request that includes filters from the API console on this page. The response won't be filtered. Instead, copy the request, remove `parameters=` and run the request in a different client, for example:
+
+              --url https://api-sandbox.payabli.com/api/Query/deviceOrders/org/900123?parameters=status(in)=Paid|Dispatched&limitRecord=20
+
+              should become:
+
+              --url https://api-sandbox.payabli.com/api/Query/deviceOrders/org/900123?status(in)=Paid|Dispatched&limitRecord=20
+            </Info>
+
+            See [Filters and Conditions
+            Reference](/developers/developer-guides/pay-ops-reporting-engine-overview#filters-and-conditions-reference)
+            for more information.
+
+            **Accepted field names:**
+
+            - `status` (eq, ne, ct, nct, in, nin)
+
+            - `paymentStatus` (eq, ne, ct, nct, in, nin)
+
+            - `orderNumber` (eq, ne, ct, nct, in, nin)
+
+            - `organizationId` (eq, ne, gt, ge, lt, le, in, nin)
+
+            - `paypointId` (eq, ne, gt, ge, lt, le, in, nin)
+
+            - `organizationName` (eq, ne, ct, nct, in, nin)
+
+            - `paypointName` (eq, ne, ct, nct, in, nin)
+
+            - `entryName` (eq, ne, ct, nct, in, nin)
+
+            - `trackingNumber` (eq, ne, ct, nct, in, nin)
+
+            - `orderDate` (gt, ge, lt, le, eq, ne)
+
+            - `deliveredAt` (gt, ge, lt, le, eq, ne)
+
+            - `total` (eq, ne, gt, ge, lt, le, in, nin)
+
+            **Accepted comparison operators:**
+
+            - `eq` or empty => equal
+
+            - `gt` => greater than
+
+            - `ge` => greater or equal
+
+            - `lt` => less than
+
+            - `le` => less or equal
+
+            - `ne` => not equal
+
+            - `ct` => contains
+
+            - `nct` => not contains
+
+            - `in` => inside array
+
+            - `nin` => not inside array
+
+        sort_by : typing.Optional[str]
+            The field name to use for sorting results. Use `desc(field_name)` to sort descending by `field_name`, and use `asc(field_name)` to sort ascending by `field_name`. Defaults to `desc(orderDate)`, newest orders first.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        QueryDeviceOrderResponse
+            Success
+
+        Examples
+        --------
+        import asyncio
+
+        from payabli import Asyncpayabli
+
+        client = Asyncpayabli(
+            client_id="YOUR_CLIENT_ID",
+            client_secret="YOUR_CLIENT_SECRET",
+        )
+
+
+        async def main() -> None:
+            await client.query.list_device_orders_org(
+                org_id=900123,
+                limit_record=5,
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.list_device_orders_org(
             org_id,
             export_format=export_format,
             from_record=from_record,
@@ -7869,7 +8470,7 @@ class AsyncQueryClient:
             **Accepted field names:**
 
             - `settlementDate` (gt, ge, lt, le, eq, ne)
-            - `depositDate` (gt, ge, lt, le, eq, ne)
+            - `depositDate` (gt, ge, lt, le, eq, ne): the date the funds were deposited. A released payment matches the deposit date of the batch it's funded in, not its original batch. See [Held and released payments](/guides/pay-in-batches-funding-overview#held-and-released-payments).
             - `transId`  (ne, eq, ct, nct)
             - `gatewayTransId`  (ne, eq, ct, nct)
             - `method`   (in, nin, eq, ne)
@@ -8017,7 +8618,7 @@ class AsyncQueryClient:
             **Accepted field names:**
 
             - `settlementDate` (gt, ge, lt, le, eq, ne)
-            - `depositDate` (gt, ge, lt, le, eq, ne)
+            - `depositDate` (gt, ge, lt, le, eq, ne): the date the funds were deposited. A released payment matches the deposit date of the batch it's funded in, not its original batch. See [Held and released payments](/guides/pay-in-batches-funding-overview#held-and-released-payments).
             - `transId`  (ne, eq, ct, nct)
             - `gatewayTransId`  (ne, eq, ct, nct)
             - `method`   (in, nin, eq, ne)

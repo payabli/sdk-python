@@ -52,8 +52,17 @@ class QueryResponseSettlementsRecordsItem(UniversalBaseModel):
         typing.Optional[QueryTransactionPayorData], FieldMetadata(alias="Customer"), pydantic.Field(alias="Customer")
     ] = None
     deposit_date: typing_extensions.Annotated[
-        typing.Optional[DepositDate], FieldMetadata(alias="DepositDate"), pydantic.Field(alias="DepositDate")
+        typing.Optional[DepositDate],
+        FieldMetadata(alias="DepositDate"),
+        pydantic.Field(
+            alias="DepositDate",
+            description="The date the transaction's funds were deposited. For a payment that was held and then released, this is the deposit date of the batch it's funded in, not its original batch. The payment's `BatchNumber` doesn't change. While a payment is held, `DepositDate` is `null`. See [Held and released payments](/guides/pay-in-batches-funding-overview#held-and-released-payments).",
+        ),
     ] = None
+    """
+    The date the transaction's funds were deposited. For a payment that was held and then released, this is the deposit date of the batch it's funded in, not its original batch. The payment's `BatchNumber` doesn't change. While a payment is held, `DepositDate` is `null`. See [Held and released payments](/guides/pay-in-batches-funding-overview#held-and-released-payments).
+    """
+
     expected_deposit_date: typing_extensions.Annotated[
         typing.Optional[ExpectedDepositDate],
         FieldMetadata(alias="ExpectedDepositDate"),

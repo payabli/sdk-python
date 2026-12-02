@@ -12,8 +12,10 @@ from ..core.pydantic_utilities import parse_obj_as
 from ..core.request_options import RequestOptions
 from ..core.serialization import convert_and_respect_annotation_metadata
 from ..errors.bad_request_error import BadRequestError
+from ..errors.forbidden_error import ForbiddenError
 from ..errors.internal_server_error import InternalServerError
 from ..errors.service_unavailable_error import ServiceUnavailableError
+from ..errors.too_many_requests_error import TooManyRequestsError
 from ..errors.unauthorized_error import UnauthorizedError
 from ..types.contact_element import ContactElement
 from ..types.element import Element
@@ -613,6 +615,16 @@ class RawPaymentLinkClient:
         """
         Send a payment link to the specified email addresses or phone numbers.
 
+        Requires a token with the `paymentlink_create` or
+        `vendorpaymentlink_create` permission. A token without either one,
+        including a public token or a payment link temporary token, gets
+        `403 Forbidden` with an empty response body.
+
+        A payment link can be sent up to 5 times in 24 hours, counted from
+        the first send. Sends through the send and push endpoints share this
+        limit, and only sends that go out count toward it. Further sends
+        return `429 Too Many Requests` until the 24-hour window ends.
+
         Parameters
         ----------
         pay_link_id : str
@@ -666,6 +678,28 @@ class RawPaymentLinkClient:
                 )
             if _response.status_code == 401:
                 raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        PayabliErrorBody,
+                        parse_obj_as(
+                            type_=PayabliErrorBody,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         PayabliErrorBody,
@@ -820,6 +854,16 @@ class RawPaymentLinkClient:
         """
         Sends a payment link to the specified email addresses.
 
+        Requires a token with the `paymentlink_create` or
+        `vendorpaymentlink_create` permission. A token without either one,
+        including a public token or a payment link temporary token, gets
+        `403 Forbidden` with an empty response body.
+
+        A payment link can be sent up to 5 times in 24 hours, counted from
+        the first send. Sends through the send and push endpoints share this
+        limit, and only sends that go out count toward it. Further sends
+        return `429 Too Many Requests` until the 24-hour window ends.
+
         Parameters
         ----------
         pay_link_id : str
@@ -877,6 +921,28 @@ class RawPaymentLinkClient:
                 )
             if _response.status_code == 401:
                 raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        PayabliErrorBody,
+                        parse_obj_as(
+                            type_=PayabliErrorBody,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         PayabliErrorBody,
@@ -2078,6 +2144,16 @@ class AsyncRawPaymentLinkClient:
         """
         Send a payment link to the specified email addresses or phone numbers.
 
+        Requires a token with the `paymentlink_create` or
+        `vendorpaymentlink_create` permission. A token without either one,
+        including a public token or a payment link temporary token, gets
+        `403 Forbidden` with an empty response body.
+
+        A payment link can be sent up to 5 times in 24 hours, counted from
+        the first send. Sends through the send and push endpoints share this
+        limit, and only sends that go out count toward it. Further sends
+        return `429 Too Many Requests` until the 24-hour window ends.
+
         Parameters
         ----------
         pay_link_id : str
@@ -2131,6 +2207,28 @@ class AsyncRawPaymentLinkClient:
                 )
             if _response.status_code == 401:
                 raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        PayabliErrorBody,
+                        parse_obj_as(
+                            type_=PayabliErrorBody,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         PayabliErrorBody,
@@ -2285,6 +2383,16 @@ class AsyncRawPaymentLinkClient:
         """
         Sends a payment link to the specified email addresses.
 
+        Requires a token with the `paymentlink_create` or
+        `vendorpaymentlink_create` permission. A token without either one,
+        including a public token or a payment link temporary token, gets
+        `403 Forbidden` with an empty response body.
+
+        A payment link can be sent up to 5 times in 24 hours, counted from
+        the first send. Sends through the send and push endpoints share this
+        limit, and only sends that go out count toward it. Further sends
+        return `429 Too Many Requests` until the 24-hour window ends.
+
         Parameters
         ----------
         pay_link_id : str
@@ -2342,6 +2450,28 @@ class AsyncRawPaymentLinkClient:
                 )
             if _response.status_code == 401:
                 raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        PayabliErrorBody,
+                        parse_obj_as(
+                            type_=PayabliErrorBody,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         PayabliErrorBody,

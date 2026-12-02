@@ -51,13 +51,10 @@ class VCardRecord(UniversalBaseModel):
     expiration_date: typing_extensions.Annotated[
         typing.Optional[str],
         FieldMetadata(alias="expirationDate"),
-        pydantic.Field(
-            alias="expirationDate",
-            description="Expiration date in format YYYY-MM-DD. The minimum time to expire is 3 months, maximum is 3 years. If not provided, the default is 6 months.",
-        ),
+        pydantic.Field(alias="expirationDate", description="Expiration date in format YYYY-MM-DD."),
     ] = None
     """
-    Expiration date in format YYYY-MM-DD. The minimum time to expire is 3 months, maximum is 3 years. If not provided, the default is 6 months.
+    Expiration date in format YYYY-MM-DD.
     """
 
     status: typing.Optional[str] = None
