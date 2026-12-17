@@ -30,6 +30,7 @@ from ..types.payout_set_pause import PayoutSetPause
 from ..types.request_out_authorize_vendor_data import RequestOutAuthorizeVendorData
 from ..types.source import Source
 from ..types.subdomain import Subdomain
+from ..types.unauthorized_error_body import UnauthorizedErrorBody
 from ..types.update_payout_subscription_response import UpdatePayoutSubscriptionResponse
 from pydantic import ValidationError
 
@@ -159,9 +160,9 @@ class RawPayoutSubscriptionClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        UnauthorizedErrorBody,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=UnauthorizedErrorBody,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -252,9 +253,9 @@ class RawPayoutSubscriptionClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        UnauthorizedErrorBody,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=UnauthorizedErrorBody,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -376,9 +377,9 @@ class RawPayoutSubscriptionClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        UnauthorizedErrorBody,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=UnauthorizedErrorBody,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -469,9 +470,9 @@ class RawPayoutSubscriptionClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        UnauthorizedErrorBody,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=UnauthorizedErrorBody,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -630,9 +631,9 @@ class AsyncRawPayoutSubscriptionClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        UnauthorizedErrorBody,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=UnauthorizedErrorBody,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -723,9 +724,9 @@ class AsyncRawPayoutSubscriptionClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        UnauthorizedErrorBody,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=UnauthorizedErrorBody,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -847,9 +848,9 @@ class AsyncRawPayoutSubscriptionClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        UnauthorizedErrorBody,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=UnauthorizedErrorBody,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -940,9 +941,9 @@ class AsyncRawPayoutSubscriptionClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        UnauthorizedErrorBody,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=UnauthorizedErrorBody,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),

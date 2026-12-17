@@ -31,6 +31,7 @@ from ..types.case_trigger import CaseTrigger
 from ..types.message_page import MessagePage
 from ..types.posted_message import PostedMessage
 from ..types.pre_creation_validation_result import PreCreationValidationResult
+from ..types.unauthorized_error_body import UnauthorizedErrorBody
 from pydantic import ValidationError
 
 # this is used as the default value for optional parameters
@@ -136,9 +137,9 @@ class RawCaseManagementClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        UnauthorizedErrorBody,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=UnauthorizedErrorBody,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -292,9 +293,9 @@ class RawCaseManagementClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        UnauthorizedErrorBody,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=UnauthorizedErrorBody,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -375,9 +376,9 @@ class RawCaseManagementClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        UnauthorizedErrorBody,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=UnauthorizedErrorBody,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -504,9 +505,9 @@ class RawCaseManagementClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        UnauthorizedErrorBody,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=UnauthorizedErrorBody,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -601,9 +602,9 @@ class RawCaseManagementClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        UnauthorizedErrorBody,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=UnauthorizedErrorBody,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -719,9 +720,9 @@ class RawCaseManagementClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        UnauthorizedErrorBody,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=UnauthorizedErrorBody,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -815,9 +816,9 @@ class RawCaseManagementClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        UnauthorizedErrorBody,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=UnauthorizedErrorBody,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -943,9 +944,9 @@ class RawCaseManagementClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        UnauthorizedErrorBody,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=UnauthorizedErrorBody,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1075,9 +1076,9 @@ class RawCaseManagementClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        UnauthorizedErrorBody,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=UnauthorizedErrorBody,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1179,9 +1180,9 @@ class RawCaseManagementClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        UnauthorizedErrorBody,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=UnauthorizedErrorBody,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1294,9 +1295,9 @@ class RawCaseManagementClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        UnauthorizedErrorBody,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=UnauthorizedErrorBody,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1390,9 +1391,9 @@ class RawCaseManagementClient:
                         raise UnauthorizedError(
                             headers=dict(_response.headers),
                             body=typing.cast(
-                                typing.Any,
+                                UnauthorizedErrorBody,
                                 parse_obj_as(
-                                    type_=typing.Any,  # type: ignore
+                                    type_=UnauthorizedErrorBody,  # type: ignore
                                     object_=_response.json(),
                                 ),
                             ),
@@ -1485,9 +1486,9 @@ class RawCaseManagementClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        UnauthorizedErrorBody,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=UnauthorizedErrorBody,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1636,9 +1637,9 @@ class AsyncRawCaseManagementClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        UnauthorizedErrorBody,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=UnauthorizedErrorBody,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1794,9 +1795,9 @@ class AsyncRawCaseManagementClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        UnauthorizedErrorBody,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=UnauthorizedErrorBody,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1879,9 +1880,9 @@ class AsyncRawCaseManagementClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        UnauthorizedErrorBody,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=UnauthorizedErrorBody,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2010,9 +2011,9 @@ class AsyncRawCaseManagementClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        UnauthorizedErrorBody,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=UnauthorizedErrorBody,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2109,9 +2110,9 @@ class AsyncRawCaseManagementClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        UnauthorizedErrorBody,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=UnauthorizedErrorBody,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2229,9 +2230,9 @@ class AsyncRawCaseManagementClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        UnauthorizedErrorBody,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=UnauthorizedErrorBody,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2327,9 +2328,9 @@ class AsyncRawCaseManagementClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        UnauthorizedErrorBody,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=UnauthorizedErrorBody,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2457,9 +2458,9 @@ class AsyncRawCaseManagementClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        UnauthorizedErrorBody,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=UnauthorizedErrorBody,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2591,9 +2592,9 @@ class AsyncRawCaseManagementClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        UnauthorizedErrorBody,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=UnauthorizedErrorBody,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2697,9 +2698,9 @@ class AsyncRawCaseManagementClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        UnauthorizedErrorBody,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=UnauthorizedErrorBody,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2814,9 +2815,9 @@ class AsyncRawCaseManagementClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        UnauthorizedErrorBody,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=UnauthorizedErrorBody,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2913,9 +2914,9 @@ class AsyncRawCaseManagementClient:
                         raise UnauthorizedError(
                             headers=dict(_response.headers),
                             body=typing.cast(
-                                typing.Any,
+                                UnauthorizedErrorBody,
                                 parse_obj_as(
-                                    type_=typing.Any,  # type: ignore
+                                    type_=UnauthorizedErrorBody,  # type: ignore
                                     object_=_response.json(),
                                 ),
                             ),
@@ -3010,9 +3011,9 @@ class AsyncRawCaseManagementClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        UnauthorizedErrorBody,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=UnauthorizedErrorBody,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),

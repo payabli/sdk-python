@@ -16,6 +16,7 @@ from ..errors.unauthorized_error import UnauthorizedError
 from ..types.check_capture_response import CheckCaptureResponse
 from ..types.entry import Entry
 from ..types.payabli_error_body import PayabliErrorBody
+from ..types.unauthorized_error_body import UnauthorizedErrorBody
 from pydantic import ValidationError
 
 # this is used as the default value for optional parameters
@@ -103,9 +104,9 @@ class RawCheckCaptureClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        UnauthorizedErrorBody,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=UnauthorizedErrorBody,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -223,9 +224,9 @@ class AsyncRawCheckCaptureClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        typing.Any,
+                        UnauthorizedErrorBody,
                         parse_obj_as(
-                            type_=typing.Any,  # type: ignore
+                            type_=UnauthorizedErrorBody,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),

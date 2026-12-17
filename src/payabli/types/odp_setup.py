@@ -47,17 +47,6 @@ class OdpSetup(UniversalBaseModel):
     Payment processor identifier
     """
 
-    issuer_network_settings_id: typing_extensions.Annotated[
-        typing.Optional[str],
-        FieldMetadata(alias="issuerNetworkSettingsId"),
-        pydantic.Field(
-            alias="issuerNetworkSettingsId", description="Reference ID for the program enabled for ODP issuance"
-        ),
-    ] = None
-    """
-    Reference ID for the program enabled for ODP issuance
-    """
-
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2
     else:

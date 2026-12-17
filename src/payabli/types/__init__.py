@@ -945,7 +945,6 @@ if typing.TYPE_CHECKING:
     from .session_init_data import SessionInitData
     from .session_init_error_detail import SessionInitErrorDetail
     from .session_init_response import SessionInitResponse
-    from .session_problem_details import SessionProblemDetails
     from .session_theme import SessionTheme
     from .session_validation_problem import SessionValidationProblem
     from .set_approved_bill_response import SetApprovedBillResponse
@@ -1086,6 +1085,8 @@ if typing.TYPE_CHECKING:
     from .transition_result_envelope import TransitionResultEnvelope
     from .type_account import TypeAccount
     from .type_result import TypeResult
+    from .unauthorized_error_body import UnauthorizedErrorBody
+    from .unauthorized_error_body_response_data import UnauthorizedErrorBodyResponseData
     from .under_writing_method import UnderWritingMethod
     from .underwriting_data_response import UnderwritingDataResponse
     from .underwriting_mode import UnderwritingMode
@@ -2114,7 +2115,6 @@ _dynamic_imports: typing.Dict[str, str] = {
     "SessionInitData": ".session_init_data",
     "SessionInitErrorDetail": ".session_init_error_detail",
     "SessionInitResponse": ".session_init_response",
-    "SessionProblemDetails": ".session_problem_details",
     "SessionTheme": ".session_theme",
     "SessionValidationProblem": ".session_validation_problem",
     "SetApprovedBillResponse": ".set_approved_bill_response",
@@ -2253,6 +2253,8 @@ _dynamic_imports: typing.Dict[str, str] = {
     "TransitionResultEnvelope": ".transition_result_envelope",
     "TypeAccount": ".type_account",
     "TypeResult": ".type_result",
+    "UnauthorizedErrorBody": ".unauthorized_error_body",
+    "UnauthorizedErrorBodyResponseData": ".unauthorized_error_body_response_data",
     "UnderWritingMethod": ".under_writing_method",
     "UnderwritingDataResponse": ".underwriting_data_response",
     "UnderwritingMode": ".underwriting_mode",
@@ -3305,7 +3307,6 @@ __all__ = [
     "SessionInitData",
     "SessionInitErrorDetail",
     "SessionInitResponse",
-    "SessionProblemDetails",
     "SessionTheme",
     "SessionValidationProblem",
     "SetApprovedBillResponse",
@@ -3444,6 +3445,8 @@ __all__ = [
     "TransitionResultEnvelope",
     "TypeAccount",
     "TypeResult",
+    "UnauthorizedErrorBody",
+    "UnauthorizedErrorBodyResponseData",
     "UnderWritingMethod",
     "UnderwritingDataResponse",
     "UnderwritingMode",
