@@ -19,7 +19,6 @@ from ..errors.unauthorized_error import UnauthorizedError
 from ..types.business_relationship_request import BusinessRelationshipRequest
 from ..types.identification_document_request import IdentificationDocumentRequest
 from ..types.list_people_envelope import ListPeopleEnvelope
-from ..types.payabli_error_body import PayabliErrorBody
 from ..types.people_search_envelope import PeopleSearchEnvelope
 from ..types.people_search_request import PeopleSearchRequest
 from ..types.person_address_request import PersonAddressRequest
@@ -113,9 +112,9 @@ class RawPeopleClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -312,9 +311,9 @@ class RawPeopleClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -381,9 +380,9 @@ class RawPeopleClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -576,9 +575,9 @@ class RawPeopleClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -656,9 +655,9 @@ class RawPeopleClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -774,9 +773,9 @@ class RawPeopleClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -891,9 +890,9 @@ class RawPeopleClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1014,9 +1013,9 @@ class AsyncRawPeopleClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1215,9 +1214,9 @@ class AsyncRawPeopleClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1286,9 +1285,9 @@ class AsyncRawPeopleClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1483,9 +1482,9 @@ class AsyncRawPeopleClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1565,9 +1564,9 @@ class AsyncRawPeopleClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1685,9 +1684,9 @@ class AsyncRawPeopleClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1804,9 +1803,9 @@ class AsyncRawPeopleClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),

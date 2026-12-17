@@ -27,11 +27,11 @@ class VendorPaymentMethod(UniversalBaseModel):
         FieldMetadata(alias="storedMethodId"),
         pydantic.Field(
             alias="storedMethodId",
-            description='ID of the stored ACH payment method. Only applicable when method is "ach". Required when using a previously saved ACH method when the vendor has more than one saved method. See the [Payouts with saved ACH payment methods](/developers/developer-guides/pay-out-manage-payouts) section for more details.',
+            description="ID of the stored ACH payment method. Only applicable when method is `ach`. Send it to pay a specific saved ACH method. If you leave out both `storedMethodId` and bank details, Payabli uses the vendor's existing ACH details: bank details still in the vendor's `billingData`, then the vendor's default stored method, then the ACH method stored last. The payout fails with `3731` only when the vendor has no ACH method. See the [Payouts with saved ACH payment methods](/developers/developer-guides/pay-out-manage-payouts) section for more details.",
         ),
     ] = None
     """
-    ID of the stored ACH payment method. Only applicable when method is "ach". Required when using a previously saved ACH method when the vendor has more than one saved method. See the [Payouts with saved ACH payment methods](/developers/developer-guides/pay-out-manage-payouts) section for more details.
+    ID of the stored ACH payment method. Only applicable when method is `ach`. Send it to pay a specific saved ACH method. If you leave out both `storedMethodId` and bank details, Payabli uses the vendor's existing ACH details: bank details still in the vendor's `billingData`, then the vendor's default stored method, then the ACH method stored last. The payout fails with `3731` only when the vendor has no ACH method. See the [Payouts with saved ACH payment methods](/developers/developer-guides/pay-out-manage-payouts) section for more details.
     """
 
     if IS_PYDANTIC_V2:

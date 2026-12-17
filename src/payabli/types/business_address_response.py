@@ -7,51 +7,41 @@ import typing_extensions
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from ..core.serialization import FieldMetadata
 from .address_type import AddressType
-from .business_address_links import BusinessAddressLinks
 from .business_address_location import BusinessAddressLocation
 
 
 class BusinessAddressResponse(UniversalBaseModel):
     """
-    A business address, returned by the address endpoints.
-    """
-
-    links: typing_extensions.Annotated[
-        BusinessAddressLinks,
-        FieldMetadata(alias="_links"),
-        pydantic.Field(alias="_links", description="Hypermedia links for the business address resource."),
-    ]
-    """
-    Hypermedia links for the business address resource.
+    An address as Payabli returns it.
     """
 
     business_address_reference: typing_extensions.Annotated[
-        str,
+        typing.Optional[str],
         FieldMetadata(alias="businessAddressReference"),
         pydantic.Field(
             alias="businessAddressReference",
-            description="The reference of the business-to-address link, used to read and manage the address. Valid only under its own business.",
+            description="The reference of the business's address. `null` on a location's own address.",
         ),
-    ]
+    ] = None
     """
-    The reference of the business-to-address link, used to read and manage the address. Valid only under its own business.
+    The reference of the business's address. `null` on a location's own address.
     """
 
-    type: AddressType = pydantic.Field()
+    type: typing.Optional[AddressType] = pydantic.Field(default=None)
     """
     The address role.
     """
 
-    location: BusinessAddressLocation = pydantic.Field()
+    location: typing.Optional[BusinessAddressLocation] = pydantic.Field(default=None)
     """
     The physical use of the address.
     """
 
     address_line_1: typing_extensions.Annotated[
-        str,
+        typing.Optional[str],
         FieldMetadata(alias="addressLine1"),
         pydantic.Field(alias="addressLine1", description="The first line of the street address."),
-    ]
+    ] = None
     """
     The first line of the street address.
     """
@@ -66,33 +56,33 @@ class BusinessAddressResponse(UniversalBaseModel):
     """
 
     city_locality: typing_extensions.Annotated[
-        str,
+        typing.Optional[str],
         FieldMetadata(alias="cityLocality"),
         pydantic.Field(alias="cityLocality", description="The city or locality."),
-    ]
+    ] = None
     """
     The city or locality.
     """
 
     state_province: typing_extensions.Annotated[
-        str,
+        typing.Optional[str],
         FieldMetadata(alias="stateProvince"),
         pydantic.Field(alias="stateProvince", description="The state or province."),
-    ]
+    ] = None
     """
     The state or province.
     """
 
     postal_code: typing_extensions.Annotated[
-        str,
+        typing.Optional[str],
         FieldMetadata(alias="postalCode"),
         pydantic.Field(alias="postalCode", description="The postal or ZIP code."),
-    ]
+    ] = None
     """
     The postal or ZIP code.
     """
 
-    country: str = pydantic.Field()
+    country: typing.Optional[str] = pydantic.Field(default=None)
     """
     The two-character ISO country code.
     """

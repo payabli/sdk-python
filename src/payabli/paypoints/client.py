@@ -5,6 +5,8 @@ import typing
 from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.request_options import RequestOptions
 from ..types.list_paypoints_envelope import ListPaypointsEnvelope
+from ..types.paypoint_address_request import PaypointAddressRequest
+from ..types.paypoint_address_set_envelope import PaypointAddressSetEnvelope
 from ..types.paypoint_created_envelope import PaypointCreatedEnvelope
 from ..types.paypoint_detail_envelope import PaypointDetailEnvelope
 from ..types.paypoint_updated_envelope import PaypointUpdatedEnvelope
@@ -98,6 +100,10 @@ class PaypointsClient:
         Creates a paypoint. New paypoints start in `pending`. Provide exactly
         one of `businessReference` (an existing business) or `business` (to
         create the business inline).
+
+        To give the location its own addresses, such as the `physical`
+        address where it operates, send `addresses`. A location without its
+        own `physical` address uses the business's legal address.
 
         Parameters
         ----------
@@ -255,6 +261,154 @@ class PaypointsClient:
         )
         return _response.data
 
+    def get_paypoint_addresses(
+        self, paypoint_reference: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> PaypointAddressSetEnvelope:
+        """
+        Returns a location's own addresses and the address Payabli uses for
+        the location. `locationAddress` is the location's own complete
+        `physical` address, or else the business's complete legal address.
+        `locationSource` says which one it is.
+
+        Parameters
+        ----------
+        paypoint_reference : str
+            The paypoint reference.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        PaypointAddressSetEnvelope
+            The location's addresses.
+
+        Examples
+        --------
+        from payabli import payabli
+
+        client = payabli(
+            client_id="YOUR_CLIENT_ID",
+            client_secret="YOUR_CLIENT_SECRET",
+        )
+        client.paypoints.get_paypoint_addresses(
+            paypoint_reference="019ff3a8-2c41-7b0e-9d52-6e1f0c84a7b3",
+        )
+        """
+        _response = self._raw_client.get_paypoint_addresses(paypoint_reference, request_options=request_options)
+        return _response.data
+
+    def replace_paypoint_addresses(
+        self,
+        paypoint_reference: str,
+        *,
+        addresses: typing.Sequence[PaypointAddressRequest],
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> PaypointAddressSetEnvelope:
+        """
+        Replaces all of a location's own addresses with the `addresses` you
+        send. Send an empty array to remove them all. Sending the same set
+        again changes nothing.
+
+        A location can have from 0 to 5 addresses, with at most one of each
+        type, and each address must be complete. A location can't have a
+        `legal` address, because the legal address belongs to the business.
+
+        Changing the location's `physical` address changes the address
+        Payabli uses for the location, including on printed checks and for
+        payouts. If the location's business is deactivated, the request
+        returns `409`.
+
+        Parameters
+        ----------
+        paypoint_reference : str
+            The paypoint reference.
+
+        addresses : typing.Sequence[PaypointAddressRequest]
+            From 0 to 5 addresses, with at most one of each type. This set
+            replaces all of the location's own addresses. Send an empty array to
+            remove them all.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        PaypointAddressSetEnvelope
+            The location's addresses after the change.
+
+        Examples
+        --------
+        from payabli import PaypointAddressRequest, payabli
+
+        client = payabli(
+            client_id="YOUR_CLIENT_ID",
+            client_secret="YOUR_CLIENT_SECRET",
+        )
+        client.paypoints.replace_paypoint_addresses(
+            paypoint_reference="019ff3a8-2c41-7b0e-9d52-6e1f0c84a7b3",
+            addresses=[
+                PaypointAddressRequest(
+                    type="physical",
+                    location="retail",
+                    address_line_1="88 Greenwich St",
+                    city_locality="New York",
+                    state_province="NY",
+                    postal_code="10006",
+                    country="US",
+                ),
+                PaypointAddressRequest(
+                    type="mailing",
+                    address_line_1="PO Box 1234",
+                    city_locality="New York",
+                    state_province="NY",
+                    postal_code="10008",
+                    country="US",
+                ),
+            ],
+        )
+        """
+        _response = self._raw_client.replace_paypoint_addresses(
+            paypoint_reference, addresses=addresses, request_options=request_options
+        )
+        return _response.data
+
+    def delete_paypoint_addresses(
+        self, paypoint_reference: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> PaypointAddressSetEnvelope:
+        """
+        Removes all of a location's own addresses. The location then uses the
+        business's legal address. If the location's business is deactivated,
+        the request returns `409`.
+
+        Parameters
+        ----------
+        paypoint_reference : str
+            The paypoint reference.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        PaypointAddressSetEnvelope
+            The location's addresses after the change.
+
+        Examples
+        --------
+        from payabli import payabli
+
+        client = payabli(
+            client_id="YOUR_CLIENT_ID",
+            client_secret="YOUR_CLIENT_SECRET",
+        )
+        client.paypoints.delete_paypoint_addresses(
+            paypoint_reference="019ff3a8-2c41-7b0e-9d52-6e1f0c84a7b3",
+        )
+        """
+        _response = self._raw_client.delete_paypoint_addresses(paypoint_reference, request_options=request_options)
+        return _response.data
+
 
 class AsyncPaypointsClient:
     def __init__(self, *, client_wrapper: AsyncClientWrapper):
@@ -347,6 +501,10 @@ class AsyncPaypointsClient:
         Creates a paypoint. New paypoints start in `pending`. Provide exactly
         one of `businessReference` (an existing business) or `business` (to
         create the business inline).
+
+        To give the location its own addresses, such as the `physical`
+        address where it operates, send `addresses`. A location without its
+        own `physical` address uses the business's legal address.
 
         Parameters
         ----------
@@ -525,5 +683,179 @@ class AsyncPaypointsClient:
             external_id=external_id,
             custom_data=custom_data,
             request_options=request_options,
+        )
+        return _response.data
+
+    async def get_paypoint_addresses(
+        self, paypoint_reference: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> PaypointAddressSetEnvelope:
+        """
+        Returns a location's own addresses and the address Payabli uses for
+        the location. `locationAddress` is the location's own complete
+        `physical` address, or else the business's complete legal address.
+        `locationSource` says which one it is.
+
+        Parameters
+        ----------
+        paypoint_reference : str
+            The paypoint reference.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        PaypointAddressSetEnvelope
+            The location's addresses.
+
+        Examples
+        --------
+        import asyncio
+
+        from payabli import Asyncpayabli
+
+        client = Asyncpayabli(
+            client_id="YOUR_CLIENT_ID",
+            client_secret="YOUR_CLIENT_SECRET",
+        )
+
+
+        async def main() -> None:
+            await client.paypoints.get_paypoint_addresses(
+                paypoint_reference="019ff3a8-2c41-7b0e-9d52-6e1f0c84a7b3",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.get_paypoint_addresses(paypoint_reference, request_options=request_options)
+        return _response.data
+
+    async def replace_paypoint_addresses(
+        self,
+        paypoint_reference: str,
+        *,
+        addresses: typing.Sequence[PaypointAddressRequest],
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> PaypointAddressSetEnvelope:
+        """
+        Replaces all of a location's own addresses with the `addresses` you
+        send. Send an empty array to remove them all. Sending the same set
+        again changes nothing.
+
+        A location can have from 0 to 5 addresses, with at most one of each
+        type, and each address must be complete. A location can't have a
+        `legal` address, because the legal address belongs to the business.
+
+        Changing the location's `physical` address changes the address
+        Payabli uses for the location, including on printed checks and for
+        payouts. If the location's business is deactivated, the request
+        returns `409`.
+
+        Parameters
+        ----------
+        paypoint_reference : str
+            The paypoint reference.
+
+        addresses : typing.Sequence[PaypointAddressRequest]
+            From 0 to 5 addresses, with at most one of each type. This set
+            replaces all of the location's own addresses. Send an empty array to
+            remove them all.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        PaypointAddressSetEnvelope
+            The location's addresses after the change.
+
+        Examples
+        --------
+        import asyncio
+
+        from payabli import Asyncpayabli, PaypointAddressRequest
+
+        client = Asyncpayabli(
+            client_id="YOUR_CLIENT_ID",
+            client_secret="YOUR_CLIENT_SECRET",
+        )
+
+
+        async def main() -> None:
+            await client.paypoints.replace_paypoint_addresses(
+                paypoint_reference="019ff3a8-2c41-7b0e-9d52-6e1f0c84a7b3",
+                addresses=[
+                    PaypointAddressRequest(
+                        type="physical",
+                        location="retail",
+                        address_line_1="88 Greenwich St",
+                        city_locality="New York",
+                        state_province="NY",
+                        postal_code="10006",
+                        country="US",
+                    ),
+                    PaypointAddressRequest(
+                        type="mailing",
+                        address_line_1="PO Box 1234",
+                        city_locality="New York",
+                        state_province="NY",
+                        postal_code="10008",
+                        country="US",
+                    ),
+                ],
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.replace_paypoint_addresses(
+            paypoint_reference, addresses=addresses, request_options=request_options
+        )
+        return _response.data
+
+    async def delete_paypoint_addresses(
+        self, paypoint_reference: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> PaypointAddressSetEnvelope:
+        """
+        Removes all of a location's own addresses. The location then uses the
+        business's legal address. If the location's business is deactivated,
+        the request returns `409`.
+
+        Parameters
+        ----------
+        paypoint_reference : str
+            The paypoint reference.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        PaypointAddressSetEnvelope
+            The location's addresses after the change.
+
+        Examples
+        --------
+        import asyncio
+
+        from payabli import Asyncpayabli
+
+        client = Asyncpayabli(
+            client_id="YOUR_CLIENT_ID",
+            client_secret="YOUR_CLIENT_SECRET",
+        )
+
+
+        async def main() -> None:
+            await client.paypoints.delete_paypoint_addresses(
+                paypoint_reference="019ff3a8-2c41-7b0e-9d52-6e1f0c84a7b3",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.delete_paypoint_addresses(
+            paypoint_reference, request_options=request_options
         )
         return _response.data

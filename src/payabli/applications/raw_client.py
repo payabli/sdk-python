@@ -25,7 +25,6 @@ from ..types.document_requirement_list_envelope import DocumentRequirementListEn
 from ..types.document_subject_type import DocumentSubjectType
 from ..types.enablement_envelope import EnablementEnvelope
 from ..types.list_applications_envelope import ListApplicationsEnvelope
-from ..types.payabli_error_body import PayabliErrorBody
 from ..types.representative_input import RepresentativeInput
 from ..types.requested_services import RequestedServices
 from ..types.status_history_envelope import StatusHistoryEnvelope
@@ -95,9 +94,9 @@ class RawApplicationsClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -228,9 +227,9 @@ class RawApplicationsClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -308,9 +307,9 @@ class RawApplicationsClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -445,9 +444,9 @@ class RawApplicationsClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -531,9 +530,9 @@ class RawApplicationsClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -638,9 +637,9 @@ class RawApplicationsClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -751,9 +750,9 @@ class RawApplicationsClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -853,9 +852,9 @@ class RawApplicationsClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -968,9 +967,9 @@ class RawApplicationsClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1059,9 +1058,9 @@ class RawApplicationsClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1141,9 +1140,9 @@ class RawApplicationsClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1223,9 +1222,9 @@ class RawApplicationsClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1303,9 +1302,9 @@ class RawApplicationsClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1427,9 +1426,9 @@ class RawApplicationsClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1506,9 +1505,9 @@ class RawApplicationsClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1604,9 +1603,9 @@ class AsyncRawApplicationsClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1739,9 +1738,9 @@ class AsyncRawApplicationsClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1821,9 +1820,9 @@ class AsyncRawApplicationsClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1960,9 +1959,9 @@ class AsyncRawApplicationsClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2048,9 +2047,9 @@ class AsyncRawApplicationsClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2157,9 +2156,9 @@ class AsyncRawApplicationsClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2272,9 +2271,9 @@ class AsyncRawApplicationsClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2376,9 +2375,9 @@ class AsyncRawApplicationsClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2493,9 +2492,9 @@ class AsyncRawApplicationsClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2586,9 +2585,9 @@ class AsyncRawApplicationsClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2670,9 +2669,9 @@ class AsyncRawApplicationsClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2754,9 +2753,9 @@ class AsyncRawApplicationsClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2836,9 +2835,9 @@ class AsyncRawApplicationsClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2962,9 +2961,9 @@ class AsyncRawApplicationsClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -3043,9 +3042,9 @@ class AsyncRawApplicationsClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),

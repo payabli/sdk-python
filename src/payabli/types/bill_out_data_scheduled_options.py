@@ -16,10 +16,15 @@ class BillOutDataScheduledOptions(UniversalBaseModel):
     stored_method_id: typing_extensions.Annotated[
         typing.Optional[str],
         FieldMetadata(alias="storedMethodId"),
-        pydantic.Field(alias="storedMethodId", description="The ID of the stored payment method to use for the bill."),
+        pydantic.Field(
+            alias="storedMethodId",
+            description="The ID of the stored payment method that the recurring bill's\nautopay uses. When it's not sent, the autopay uses the vendor's\npreferred payment method.",
+        ),
     ] = None
     """
-    The ID of the stored payment method to use for the bill.
+    The ID of the stored payment method that the recurring bill's
+    autopay uses. When it's not sent, the autopay uses the vendor's
+    preferred payment method.
     """
 
     if IS_PYDANTIC_V2:

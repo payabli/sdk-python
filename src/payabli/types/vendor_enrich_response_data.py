@@ -28,7 +28,7 @@ class VendorEnrichResponseData(UniversalBaseModel):
 
     status: typing.Optional[str] = pydantic.Field(default=None)
     """
-    Final enrichment status. Values are `completed` (vendor is payout-ready), `completed_from_network` (vendor was already enriched in the Payabli vendor network, no AI processing needed), or `insufficient` (all stages ran but the vendor still lacks sufficient payment data).
+    Final enrichment status. Values are `completed` (vendor is payout-ready), `completed_from_network` (vendor was already enriched in the Payabli vendor network, no AI processing needed; with `overwriteExistingData`, the requested stages ran but none succeeded, so the response uses the network data), or `insufficient` (all stages ran but the vendor still lacks sufficient payment data).
     """
 
     stages_triggered: typing_extensions.Annotated[
@@ -64,6 +64,34 @@ class VendorEnrichResponseData(UniversalBaseModel):
     ] = None
     """
     Raw extraction results from the enrichment stages that ran.
+    """
+
+    fields_updated: typing_extensions.Annotated[
+        typing.Optional[typing.List[str]],
+        FieldMetadata(alias="fieldsUpdated"),
+        pydantic.Field(
+            alias="fieldsUpdated",
+            description="Vendor fields that this run wrote to the vendor record. Possible values are `Address1`, `Address2`, `City`, `State`, `Zip`, `Country`, `Phone`, and `Email`. A field written by any stage of the run appears only here, not in `fieldsSkipped`.\n\n`null` when the run didn't apply data: when `applyEnrichmentData` is `false`, or when `status` is `completed_from_network`.",
+        ),
+    ] = None
+    """
+    Vendor fields that this run wrote to the vendor record. Possible values are `Address1`, `Address2`, `City`, `State`, `Zip`, `Country`, `Phone`, and `Email`. A field written by any stage of the run appears only here, not in `fieldsSkipped`.
+    
+    `null` when the run didn't apply data: when `applyEnrichmentData` is `false`, or when `status` is `completed_from_network`.
+    """
+
+    fields_skipped: typing_extensions.Annotated[
+        typing.Optional[typing.List[str]],
+        FieldMetadata(alias="fieldsSkipped"),
+        pydantic.Field(
+            alias="fieldsSkipped",
+            description="Vendor fields where enrichment found a different value but didn't write it. This happens when the field already had a value and `overwriteExistingData` was `false`, when the enriched address was incomplete, or when the invoice scan in the same run wrote the field. Uses the same values as `fieldsUpdated`.\n\nAn enriched value that matches the value on file appears in neither list. Matching ignores case and surrounding spaces, and phone numbers match when their digits match. `null` in the same cases as `fieldsUpdated`.",
+        ),
+    ] = None
+    """
+    Vendor fields where enrichment found a different value but didn't write it. This happens when the field already had a value and `overwriteExistingData` was `false`, when the enriched address was incomplete, or when the invoice scan in the same run wrote the field. Uses the same values as `fieldsUpdated`.
+    
+    An enriched value that matches the value on file appears in neither list. Matching ignores case and surrounding spaces, and phone numbers match when their digits match. `null` in the same cases as `fieldsUpdated`.
     """
 
     if IS_PYDANTIC_V2:

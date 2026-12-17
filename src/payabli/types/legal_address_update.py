@@ -6,28 +6,20 @@ import pydantic
 import typing_extensions
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from ..core.serialization import FieldMetadata
-from .address_type import AddressType
 from .business_address_location import BusinessAddressLocation
 
 
-class BusinessAddressCreate(UniversalBaseModel):
+class LegalAddressUpdate(UniversalBaseModel):
     """
-    An address sent when creating a business. `country` is required.
-    """
-
-    country: str = pydantic.Field()
-    """
-    The two-character ISO country code.
-    """
-
-    type: typing.Optional[AddressType] = pydantic.Field(default=None)
-    """
-    The address role.
+    Changes to the business's legal address. Send only the parts you want
+    to change. Payabli merges them over the stored legal address. A part
+    you send can't be blank. A new legal address also becomes the address
+    of each location that doesn't have its own `physical` address.
     """
 
     location: typing.Optional[BusinessAddressLocation] = pydantic.Field(default=None)
     """
-    The physical use of the address. Defaults to `other`.
+    The physical use of the address.
     """
 
     address_line_1: typing_extensions.Annotated[
@@ -73,6 +65,11 @@ class BusinessAddressCreate(UniversalBaseModel):
     ] = None
     """
     The postal or ZIP code.
+    """
+
+    country: typing.Optional[str] = pydantic.Field(default=None)
+    """
+    The two-character ISO country code, such as `US`.
     """
 
     floor: typing.Optional[str] = pydantic.Field(default=None)

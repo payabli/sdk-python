@@ -7,7 +7,7 @@ import pydantic
 import typing_extensions
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from ..core.serialization import FieldMetadata
-from .business_address import BusinessAddress
+from .business_address_response import BusinessAddressResponse
 from .business_detail_response_legal_structure import BusinessDetailResponseLegalStructure
 from .business_detail_response_operating_seasons_item import BusinessDetailResponseOperatingSeasonsItem
 from .business_links import BusinessLinks
@@ -161,13 +161,15 @@ class BusinessDetailResponse(UniversalBaseModel):
     The seasons the business operates in. Values are case-insensitive on input and returned capitalized.
     """
 
-    address_details: typing_extensions.Annotated[
-        typing.Optional[typing.List[BusinessAddress]],
-        FieldMetadata(alias="addressDetails"),
-        pydantic.Field(alias="addressDetails", description="The business's addresses."),
+    legal_address: typing_extensions.Annotated[
+        typing.Optional[BusinessAddressResponse],
+        FieldMetadata(alias="legalAddress"),
+        pydantic.Field(
+            alias="legalAddress", description="The business's legal address. `null` when the business doesn't have one."
+        ),
     ] = None
     """
-    The business's addresses.
+    The business's legal address. `null` when the business doesn't have one.
     """
 
     payment_methods: typing_extensions.Annotated[

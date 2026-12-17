@@ -61,6 +61,7 @@ class MoneyOutClient:
         allow_duplicated_bills: typing.Optional[bool] = None,
         do_not_create_bills: typing.Optional[bool] = None,
         same_day_ach: typing.Optional[bool] = None,
+        update_vendor_payment_method: typing.Optional[bool] = None,
         idempotency_key: typing.Optional[IdempotencyKey] = None,
         source: typing.Optional[Source] = OMIT,
         order_id: typing.Optional[OrderId] = OMIT,
@@ -105,6 +106,9 @@ class MoneyOutClient:
             When `true`, Payabli authorizes the payout for same-day ACH processing instead of standard ACH. Same-day ACH must be enabled for the paypoint, otherwise the authorization fails with a `400` response and `responseCode` `3492`. Only ACH payouts honor this flag. Wire and RTP payouts ignore it.
 
             Same-day ACH has a daily cutoff. Capture the transaction before the cutoff, or pass `autoConvertSameDayAch` with a value of `true` when you capture it.
+
+        update_vendor_payment_method : typing.Optional[bool]
+            When `true`, Payabli sets the vendor's preferred payment method (`PaymentMethod`) to the method used in this payout. It doesn't change the vendor's default stored method.
 
         idempotency_key : typing.Optional[IdempotencyKey]
             _Optional but recommended_ A unique ID that you can include to prevent duplicating objects or transactions in the case that a request is sent more than once. This key isn't generated in Payabli, you must generate it yourself. This key persists for 2 minutes. After 2 minutes, you can reuse the key if needed.
@@ -177,6 +181,7 @@ class MoneyOutClient:
             allow_duplicated_bills=allow_duplicated_bills,
             do_not_create_bills=do_not_create_bills,
             same_day_ach=same_day_ach,
+            update_vendor_payment_method=update_vendor_payment_method,
             idempotency_key=idempotency_key,
             source=source,
             order_id=order_id,
@@ -452,7 +457,7 @@ class MoneyOutClient:
             When `true`, the payout bypasses the requirement for unique bills, identified by vendor invoice number. This allows you to make more than one payout for a bill, like a split payment.
 
         update_vendor_payment_method : typing.Optional[bool]
-            When `true`, Payabli updates the vendor's stored default payment method to the method used in this payout.
+            When `true`, Payabli sets the vendor's preferred payment method (`PaymentMethod`) to the method used in this payout. It doesn't change the vendor's default stored method.
 
         auto_convert_same_day_ach : typing.Optional[bool]
             Controls what happens to a payout authorized with `sameDayACH` set to `true` when the capture runs after the same-day ACH cutoff. When `true`, Payabli converts the payout to a standard ACH payment and captures it. When `false`, the capture is declined.
@@ -750,7 +755,7 @@ class MoneyOutClient:
 
         | Value | Status | Description |
         |-------|--------|-------------|
-        | `0` | Cancelled/Voided | Cancels the check transaction. Reverts associated bills to their previous state (Approved or Active), creates "Cancelled" events, and sends a `payout_transaction_voidedcancelled` notification if the notification is enabled. |
+        | `0` | Cancelled/Voided | Cancels the check transaction. Reverts associated bills to their previous state (Approved or Active), creates a "Cancelled" event, or a "Cancelled - stop payment" event when Payabli places a stop payment on the check, and sends a `payout_transaction_voidedcancelled` notification if the notification is enabled. |
         | `5` | Paid | Marks the check transaction as paid. Updates associated bills to "Paid" status, creates "Paid" events, and sends a `payout_transaction_paid` notification if the notification is enabled. |
 
         Parameters
@@ -843,7 +848,7 @@ class MoneyOutClient:
         """
         Reissues a payout transaction with a new payment method. This creates a new transaction linked to the original and marks the original transaction as reissued.
 
-        The original transaction must be in **Processing** or **Processed** status. An ACH payout with a **Returned** status can also be reissued. The payment method in the request body is used directly. The endpoint doesn't fall back to vendor-managed payment methods.
+        Whether the original transaction can be reissued depends on its payment method: an ACH payout only after it's **Returned**, a check only when **Processed**, and a virtual card only when **Processing** or **Processed** and the vendor hasn't used the card. Wire and RTP payouts can't be reissued. Check that the payout's `allowedActions` includes `reissue` before calling this endpoint. The payment method in the request body is used directly. The endpoint doesn't fall back to vendor-managed payment methods.
 
         The new transaction goes through the standard authorize-and-capture flow automatically. Both the original and new transactions are linked through their event histories for audit purposes.
 
@@ -924,6 +929,7 @@ class AsyncMoneyOutClient:
         allow_duplicated_bills: typing.Optional[bool] = None,
         do_not_create_bills: typing.Optional[bool] = None,
         same_day_ach: typing.Optional[bool] = None,
+        update_vendor_payment_method: typing.Optional[bool] = None,
         idempotency_key: typing.Optional[IdempotencyKey] = None,
         source: typing.Optional[Source] = OMIT,
         order_id: typing.Optional[OrderId] = OMIT,
@@ -968,6 +974,9 @@ class AsyncMoneyOutClient:
             When `true`, Payabli authorizes the payout for same-day ACH processing instead of standard ACH. Same-day ACH must be enabled for the paypoint, otherwise the authorization fails with a `400` response and `responseCode` `3492`. Only ACH payouts honor this flag. Wire and RTP payouts ignore it.
 
             Same-day ACH has a daily cutoff. Capture the transaction before the cutoff, or pass `autoConvertSameDayAch` with a value of `true` when you capture it.
+
+        update_vendor_payment_method : typing.Optional[bool]
+            When `true`, Payabli sets the vendor's preferred payment method (`PaymentMethod`) to the method used in this payout. It doesn't change the vendor's default stored method.
 
         idempotency_key : typing.Optional[IdempotencyKey]
             _Optional but recommended_ A unique ID that you can include to prevent duplicating objects or transactions in the case that a request is sent more than once. This key isn't generated in Payabli, you must generate it yourself. This key persists for 2 minutes. After 2 minutes, you can reuse the key if needed.
@@ -1048,6 +1057,7 @@ class AsyncMoneyOutClient:
             allow_duplicated_bills=allow_duplicated_bills,
             do_not_create_bills=do_not_create_bills,
             same_day_ach=same_day_ach,
+            update_vendor_payment_method=update_vendor_payment_method,
             idempotency_key=idempotency_key,
             source=source,
             order_id=order_id,
@@ -1363,7 +1373,7 @@ class AsyncMoneyOutClient:
             When `true`, the payout bypasses the requirement for unique bills, identified by vendor invoice number. This allows you to make more than one payout for a bill, like a split payment.
 
         update_vendor_payment_method : typing.Optional[bool]
-            When `true`, Payabli updates the vendor's stored default payment method to the method used in this payout.
+            When `true`, Payabli sets the vendor's preferred payment method (`PaymentMethod`) to the method used in this payout. It doesn't change the vendor's default stored method.
 
         auto_convert_same_day_ach : typing.Optional[bool]
             Controls what happens to a payout authorized with `sameDayACH` set to `true` when the capture runs after the same-day ACH cutoff. When `true`, Payabli converts the payout to a standard ACH payment and captures it. When `false`, the capture is declined.
@@ -1709,7 +1719,7 @@ class AsyncMoneyOutClient:
 
         | Value | Status | Description |
         |-------|--------|-------------|
-        | `0` | Cancelled/Voided | Cancels the check transaction. Reverts associated bills to their previous state (Approved or Active), creates "Cancelled" events, and sends a `payout_transaction_voidedcancelled` notification if the notification is enabled. |
+        | `0` | Cancelled/Voided | Cancels the check transaction. Reverts associated bills to their previous state (Approved or Active), creates a "Cancelled" event, or a "Cancelled - stop payment" event when Payabli places a stop payment on the check, and sends a `payout_transaction_voidedcancelled` notification if the notification is enabled. |
         | `5` | Paid | Marks the check transaction as paid. Updates associated bills to "Paid" status, creates "Paid" events, and sends a `payout_transaction_paid` notification if the notification is enabled. |
 
         Parameters
@@ -1820,7 +1830,7 @@ class AsyncMoneyOutClient:
         """
         Reissues a payout transaction with a new payment method. This creates a new transaction linked to the original and marks the original transaction as reissued.
 
-        The original transaction must be in **Processing** or **Processed** status. An ACH payout with a **Returned** status can also be reissued. The payment method in the request body is used directly. The endpoint doesn't fall back to vendor-managed payment methods.
+        Whether the original transaction can be reissued depends on its payment method: an ACH payout only after it's **Returned**, a check only when **Processed**, and a virtual card only when **Processing** or **Processed** and the vendor hasn't used the card. Wire and RTP payouts can't be reissued. Check that the payout's `allowedActions` includes `reissue` before calling this endpoint. The payment method in the request body is used directly. The endpoint doesn't fall back to vendor-managed payment methods.
 
         The new transaction goes through the standard authorize-and-capture flow automatically. Both the original and new transactions are linked through their event histories for audit purposes.
 

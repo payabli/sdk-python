@@ -253,10 +253,13 @@ class QueryPayoutTransactionRecordsItem(UniversalBaseModel):
     check_data: typing_extensions.Annotated[
         typing.Optional[FileContent],
         FieldMetadata(alias="CheckData"),
-        pydantic.Field(alias="CheckData", description="Object referencing paper check image."),
+        pydantic.Field(
+            alias="CheckData",
+            description="Object referencing the paper check image. `furl` is a Payabli-hosted link to the image. Downloading it requires an authenticated request from a caller with access to the payout's paypoint. You can also retrieve the image with [Get payout check image](/developers/api-reference/moneyout/get-payout-check-image) using `filename`.",
+        ),
     ] = None
     """
-    Object referencing paper check image.
+    Object referencing the paper check image. `furl` is a Payabli-hosted link to the image. Downloading it requires an authenticated request from a caller with access to the payout's paypoint. You can also retrieve the image with [Get payout check image](/developers/api-reference/moneyout/get-payout-check-image) using `filename`.
     """
 
     payment_data: typing_extensions.Annotated[

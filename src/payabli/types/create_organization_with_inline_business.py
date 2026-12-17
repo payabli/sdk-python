@@ -15,7 +15,7 @@ class CreateOrganizationWithInlineBusiness(OrganizationWritableFields):
 
     business: CreateBusinessRequest = pydantic.Field()
     """
-    The business to create inline for the organization. An organization isn't underwritten, so the business needs only the fields that creating a business requires. Include basic details such as `addressDetails`, `emails`, and `phone` when you have them.
+    The business to create inline for the organization. An organization isn't underwritten, so the business needs only the fields that creating a business requires. Include basic details such as `legalAddress`, `emails`, and `phone` when you have them.
     """
 
     if IS_PYDANTIC_V2:

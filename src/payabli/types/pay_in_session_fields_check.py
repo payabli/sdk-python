@@ -6,26 +6,19 @@ import pydantic
 import typing_extensions
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from ..core.serialization import FieldMetadata
+from .pay_in_session_field_requirement import PayInSessionFieldRequirement
 
 
-class BusinessAddressLinks(UniversalBaseModel):
+class PayInSessionFieldsCheck(UniversalBaseModel):
     """
-    Hypermedia links for a business address resource.
+    The check fields. Applies to `pay` when `methods` includes `check`.
     """
 
-    self_: typing_extensions.Annotated[
-        typing.Optional[str],
-        FieldMetadata(alias="self"),
-        pydantic.Field(alias="self", description="Relative path to the business address resource."),
+    holder_name: typing_extensions.Annotated[
+        typing.Optional[PayInSessionFieldRequirement],
+        FieldMetadata(alias="holderName"),
+        pydantic.Field(alias="holderName"),
     ] = None
-    """
-    Relative path to the business address resource.
-    """
-
-    business: typing.Optional[str] = pydantic.Field(default=None)
-    """
-    Relative path to the business that owns the address.
-    """
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2

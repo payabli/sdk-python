@@ -113,6 +113,7 @@ if typing.TYPE_CHECKING:
     from .b_address import BAddress
     from .b_details import BDetails
     from .b_section import BSection
+    from .bad_request_error_body import BadRequestErrorBody
     from .baddress_1 import Baddress1
     from .baddress_2 import Baddress2
     from .bank import Bank
@@ -199,15 +200,10 @@ if typing.TYPE_CHECKING:
     from .bsummary import Bsummary
     from .builder_data import BuilderData
     from .bulk_retry_request import BulkRetryRequest
-    from .business_address import BusinessAddress
-    from .business_address_create import BusinessAddressCreate
-    from .business_address_deleted_envelope import BusinessAddressDeletedEnvelope
-    from .business_address_deleted_response import BusinessAddressDeletedResponse
-    from .business_address_envelope import BusinessAddressEnvelope
-    from .business_address_links import BusinessAddressLinks
     from .business_address_list_envelope import BusinessAddressListEnvelope
     from .business_address_location import BusinessAddressLocation
     from .business_address_response import BusinessAddressResponse
+    from .business_addresses_response import BusinessAddressesResponse
     from .business_created_envelope import BusinessCreatedEnvelope
     from .business_created_response import BusinessCreatedResponse
     from .business_deactivated_envelope import BusinessDeactivatedEnvelope
@@ -217,6 +213,7 @@ if typing.TYPE_CHECKING:
     from .business_detail_response_legal_structure import BusinessDetailResponseLegalStructure
     from .business_detail_response_operating_seasons_item import BusinessDetailResponseOperatingSeasonsItem
     from .business_links import BusinessLinks
+    from .business_location_addresses import BusinessLocationAddresses
     from .business_payment_method import BusinessPaymentMethod
     from .business_person_envelope import BusinessPersonEnvelope
     from .business_person_link import BusinessPersonLink
@@ -492,6 +489,8 @@ if typing.TYPE_CHECKING:
     from .label_element import LabelElement
     from .language import Language
     from .last_modified import LastModified
+    from .legal_address import LegalAddress
+    from .legal_address_update import LegalAddressUpdate
     from .legalname import Legalname
     from .license import License
     from .licensestate import Licensestate
@@ -636,6 +635,32 @@ if typing.TYPE_CHECKING:
     from .pair_files import PairFiles
     from .passthrough_value import PassthroughValue
     from .pay_category import PayCategory
+    from .pay_in_session_ach import PayInSessionAch
+    from .pay_in_session_ach_allowed_account_types_item import PayInSessionAchAllowedAccountTypesItem
+    from .pay_in_session_autopay import PayInSessionAutopay
+    from .pay_in_session_autopay_frequency import PayInSessionAutopayFrequency
+    from .pay_in_session_config import PayInSessionConfig
+    from .pay_in_session_config_accepted_card_brands_item import PayInSessionConfigAcceptedCardBrandsItem
+    from .pay_in_session_config_methods_item import PayInSessionConfigMethodsItem
+    from .pay_in_session_config_operation import PayInSessionConfigOperation
+    from .pay_in_session_customer_data import PayInSessionCustomerData
+    from .pay_in_session_defaults import PayInSessionDefaults
+    from .pay_in_session_defaults_ach_account_type import PayInSessionDefaultsAchAccountType
+    from .pay_in_session_field_requirement import PayInSessionFieldRequirement
+    from .pay_in_session_fields import PayInSessionFields
+    from .pay_in_session_fields_ach import PayInSessionFieldsAch
+    from .pay_in_session_fields_card import PayInSessionFieldsCard
+    from .pay_in_session_fields_check import PayInSessionFieldsCheck
+    from .pay_in_session_invoice_attachment import PayInSessionInvoiceAttachment
+    from .pay_in_session_invoice_data import PayInSessionInvoiceData
+    from .pay_in_session_invoice_item import PayInSessionInvoiceItem
+    from .pay_in_session_payment_category import PayInSessionPaymentCategory
+    from .pay_in_session_payment_details import PayInSessionPaymentDetails
+    from .pay_in_session_payment_details_currency import PayInSessionPaymentDetailsCurrency
+    from .pay_in_session_split_funding import PayInSessionSplitFunding
+    from .pay_in_session_tokenization import PayInSessionTokenization
+    from .pay_in_session_tokenization_customer_mode import PayInSessionTokenizationCustomerMode
+    from .pay_in_session_tokenization_lifetime import PayInSessionTokenizationLifetime
     from .pay_method_ach import PayMethodAch
     from .pay_method_ach_method import PayMethodAchMethod
     from .pay_method_body_all_fields import PayMethodBodyAllFields
@@ -726,6 +751,13 @@ if typing.TYPE_CHECKING:
     from .payout_subscription_vendor_contact import PayoutSubscriptionVendorContact
     from .payout_subscription_vendor_vendor_portal import PayoutSubscriptionVendorVendorPortal
     from .payout_subscription_vendor_vendor_portal_users_item import PayoutSubscriptionVendorVendorPortalUsersItem
+    from .paypoint_address_links import PaypointAddressLinks
+    from .paypoint_address_request import PaypointAddressRequest
+    from .paypoint_address_response import PaypointAddressResponse
+    from .paypoint_address_set_envelope import PaypointAddressSetEnvelope
+    from .paypoint_address_set_response import PaypointAddressSetResponse
+    from .paypoint_address_set_response_location_source import PaypointAddressSetResponseLocationSource
+    from .paypoint_address_type import PaypointAddressType
     from .paypoint_created_envelope import PaypointCreatedEnvelope
     from .paypoint_created_response import PaypointCreatedResponse
     from .paypoint_data import PaypointData
@@ -908,6 +940,14 @@ if typing.TYPE_CHECKING:
     from .service_vertical_name import ServiceVerticalName
     from .services import Services
     from .services_section import ServicesSection
+    from .session_component import SessionComponent
+    from .session_component_type import SessionComponentType
+    from .session_init_data import SessionInitData
+    from .session_init_error_detail import SessionInitErrorDetail
+    from .session_init_response import SessionInitResponse
+    from .session_problem_details import SessionProblemDetails
+    from .session_theme import SessionTheme
+    from .session_validation_problem import SessionValidationProblem
     from .set_approved_bill_response import SetApprovedBillResponse
     from .set_pause import SetPause
     from .setting_element import SettingElement
@@ -1246,6 +1286,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "BAddress": ".b_address",
     "BDetails": ".b_details",
     "BSection": ".b_section",
+    "BadRequestErrorBody": ".bad_request_error_body",
     "Baddress1": ".baddress_1",
     "Baddress2": ".baddress_2",
     "Bank": ".bank",
@@ -1332,15 +1373,10 @@ _dynamic_imports: typing.Dict[str, str] = {
     "Bsummary": ".bsummary",
     "BuilderData": ".builder_data",
     "BulkRetryRequest": ".bulk_retry_request",
-    "BusinessAddress": ".business_address",
-    "BusinessAddressCreate": ".business_address_create",
-    "BusinessAddressDeletedEnvelope": ".business_address_deleted_envelope",
-    "BusinessAddressDeletedResponse": ".business_address_deleted_response",
-    "BusinessAddressEnvelope": ".business_address_envelope",
-    "BusinessAddressLinks": ".business_address_links",
     "BusinessAddressListEnvelope": ".business_address_list_envelope",
     "BusinessAddressLocation": ".business_address_location",
     "BusinessAddressResponse": ".business_address_response",
+    "BusinessAddressesResponse": ".business_addresses_response",
     "BusinessCreatedEnvelope": ".business_created_envelope",
     "BusinessCreatedResponse": ".business_created_response",
     "BusinessDeactivatedEnvelope": ".business_deactivated_envelope",
@@ -1350,6 +1386,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "BusinessDetailResponseLegalStructure": ".business_detail_response_legal_structure",
     "BusinessDetailResponseOperatingSeasonsItem": ".business_detail_response_operating_seasons_item",
     "BusinessLinks": ".business_links",
+    "BusinessLocationAddresses": ".business_location_addresses",
     "BusinessPaymentMethod": ".business_payment_method",
     "BusinessPersonEnvelope": ".business_person_envelope",
     "BusinessPersonLink": ".business_person_link",
@@ -1623,6 +1660,8 @@ _dynamic_imports: typing.Dict[str, str] = {
     "LabelElement": ".label_element",
     "Language": ".language",
     "LastModified": ".last_modified",
+    "LegalAddress": ".legal_address",
+    "LegalAddressUpdate": ".legal_address_update",
     "Legalname": ".legalname",
     "License": ".license",
     "Licensestate": ".licensestate",
@@ -1767,6 +1806,32 @@ _dynamic_imports: typing.Dict[str, str] = {
     "PairFiles": ".pair_files",
     "PassthroughValue": ".passthrough_value",
     "PayCategory": ".pay_category",
+    "PayInSessionAch": ".pay_in_session_ach",
+    "PayInSessionAchAllowedAccountTypesItem": ".pay_in_session_ach_allowed_account_types_item",
+    "PayInSessionAutopay": ".pay_in_session_autopay",
+    "PayInSessionAutopayFrequency": ".pay_in_session_autopay_frequency",
+    "PayInSessionConfig": ".pay_in_session_config",
+    "PayInSessionConfigAcceptedCardBrandsItem": ".pay_in_session_config_accepted_card_brands_item",
+    "PayInSessionConfigMethodsItem": ".pay_in_session_config_methods_item",
+    "PayInSessionConfigOperation": ".pay_in_session_config_operation",
+    "PayInSessionCustomerData": ".pay_in_session_customer_data",
+    "PayInSessionDefaults": ".pay_in_session_defaults",
+    "PayInSessionDefaultsAchAccountType": ".pay_in_session_defaults_ach_account_type",
+    "PayInSessionFieldRequirement": ".pay_in_session_field_requirement",
+    "PayInSessionFields": ".pay_in_session_fields",
+    "PayInSessionFieldsAch": ".pay_in_session_fields_ach",
+    "PayInSessionFieldsCard": ".pay_in_session_fields_card",
+    "PayInSessionFieldsCheck": ".pay_in_session_fields_check",
+    "PayInSessionInvoiceAttachment": ".pay_in_session_invoice_attachment",
+    "PayInSessionInvoiceData": ".pay_in_session_invoice_data",
+    "PayInSessionInvoiceItem": ".pay_in_session_invoice_item",
+    "PayInSessionPaymentCategory": ".pay_in_session_payment_category",
+    "PayInSessionPaymentDetails": ".pay_in_session_payment_details",
+    "PayInSessionPaymentDetailsCurrency": ".pay_in_session_payment_details_currency",
+    "PayInSessionSplitFunding": ".pay_in_session_split_funding",
+    "PayInSessionTokenization": ".pay_in_session_tokenization",
+    "PayInSessionTokenizationCustomerMode": ".pay_in_session_tokenization_customer_mode",
+    "PayInSessionTokenizationLifetime": ".pay_in_session_tokenization_lifetime",
     "PayMethodAch": ".pay_method_ach",
     "PayMethodAchMethod": ".pay_method_ach_method",
     "PayMethodBodyAllFields": ".pay_method_body_all_fields",
@@ -1855,6 +1920,13 @@ _dynamic_imports: typing.Dict[str, str] = {
     "PayoutSubscriptionVendorContact": ".payout_subscription_vendor_contact",
     "PayoutSubscriptionVendorVendorPortal": ".payout_subscription_vendor_vendor_portal",
     "PayoutSubscriptionVendorVendorPortalUsersItem": ".payout_subscription_vendor_vendor_portal_users_item",
+    "PaypointAddressLinks": ".paypoint_address_links",
+    "PaypointAddressRequest": ".paypoint_address_request",
+    "PaypointAddressResponse": ".paypoint_address_response",
+    "PaypointAddressSetEnvelope": ".paypoint_address_set_envelope",
+    "PaypointAddressSetResponse": ".paypoint_address_set_response",
+    "PaypointAddressSetResponseLocationSource": ".paypoint_address_set_response_location_source",
+    "PaypointAddressType": ".paypoint_address_type",
     "PaypointCreatedEnvelope": ".paypoint_created_envelope",
     "PaypointCreatedResponse": ".paypoint_created_response",
     "PaypointData": ".paypoint_data",
@@ -2037,6 +2109,14 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ServiceVerticalName": ".service_vertical_name",
     "Services": ".services",
     "ServicesSection": ".services_section",
+    "SessionComponent": ".session_component",
+    "SessionComponentType": ".session_component_type",
+    "SessionInitData": ".session_init_data",
+    "SessionInitErrorDetail": ".session_init_error_detail",
+    "SessionInitResponse": ".session_init_response",
+    "SessionProblemDetails": ".session_problem_details",
+    "SessionTheme": ".session_theme",
+    "SessionValidationProblem": ".session_validation_problem",
     "SetApprovedBillResponse": ".set_approved_bill_response",
     "SetPause": ".set_pause",
     "SettingElement": ".setting_element",
@@ -2397,6 +2477,7 @@ __all__ = [
     "BAddress",
     "BDetails",
     "BSection",
+    "BadRequestErrorBody",
     "Baddress1",
     "Baddress2",
     "Bank",
@@ -2483,15 +2564,10 @@ __all__ = [
     "Bsummary",
     "BuilderData",
     "BulkRetryRequest",
-    "BusinessAddress",
-    "BusinessAddressCreate",
-    "BusinessAddressDeletedEnvelope",
-    "BusinessAddressDeletedResponse",
-    "BusinessAddressEnvelope",
-    "BusinessAddressLinks",
     "BusinessAddressListEnvelope",
     "BusinessAddressLocation",
     "BusinessAddressResponse",
+    "BusinessAddressesResponse",
     "BusinessCreatedEnvelope",
     "BusinessCreatedResponse",
     "BusinessDeactivatedEnvelope",
@@ -2501,6 +2577,7 @@ __all__ = [
     "BusinessDetailResponseLegalStructure",
     "BusinessDetailResponseOperatingSeasonsItem",
     "BusinessLinks",
+    "BusinessLocationAddresses",
     "BusinessPaymentMethod",
     "BusinessPersonEnvelope",
     "BusinessPersonLink",
@@ -2774,6 +2851,8 @@ __all__ = [
     "LabelElement",
     "Language",
     "LastModified",
+    "LegalAddress",
+    "LegalAddressUpdate",
     "Legalname",
     "License",
     "Licensestate",
@@ -2918,6 +2997,32 @@ __all__ = [
     "PairFiles",
     "PassthroughValue",
     "PayCategory",
+    "PayInSessionAch",
+    "PayInSessionAchAllowedAccountTypesItem",
+    "PayInSessionAutopay",
+    "PayInSessionAutopayFrequency",
+    "PayInSessionConfig",
+    "PayInSessionConfigAcceptedCardBrandsItem",
+    "PayInSessionConfigMethodsItem",
+    "PayInSessionConfigOperation",
+    "PayInSessionCustomerData",
+    "PayInSessionDefaults",
+    "PayInSessionDefaultsAchAccountType",
+    "PayInSessionFieldRequirement",
+    "PayInSessionFields",
+    "PayInSessionFieldsAch",
+    "PayInSessionFieldsCard",
+    "PayInSessionFieldsCheck",
+    "PayInSessionInvoiceAttachment",
+    "PayInSessionInvoiceData",
+    "PayInSessionInvoiceItem",
+    "PayInSessionPaymentCategory",
+    "PayInSessionPaymentDetails",
+    "PayInSessionPaymentDetailsCurrency",
+    "PayInSessionSplitFunding",
+    "PayInSessionTokenization",
+    "PayInSessionTokenizationCustomerMode",
+    "PayInSessionTokenizationLifetime",
     "PayMethodAch",
     "PayMethodAchMethod",
     "PayMethodBodyAllFields",
@@ -3006,6 +3111,13 @@ __all__ = [
     "PayoutSubscriptionVendorContact",
     "PayoutSubscriptionVendorVendorPortal",
     "PayoutSubscriptionVendorVendorPortalUsersItem",
+    "PaypointAddressLinks",
+    "PaypointAddressRequest",
+    "PaypointAddressResponse",
+    "PaypointAddressSetEnvelope",
+    "PaypointAddressSetResponse",
+    "PaypointAddressSetResponseLocationSource",
+    "PaypointAddressType",
     "PaypointCreatedEnvelope",
     "PaypointCreatedResponse",
     "PaypointData",
@@ -3188,6 +3300,14 @@ __all__ = [
     "ServiceVerticalName",
     "Services",
     "ServicesSection",
+    "SessionComponent",
+    "SessionComponentType",
+    "SessionInitData",
+    "SessionInitErrorDetail",
+    "SessionInitResponse",
+    "SessionProblemDetails",
+    "SessionTheme",
+    "SessionValidationProblem",
     "SetApprovedBillResponse",
     "SetPause",
     "SettingElement",

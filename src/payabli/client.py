@@ -48,6 +48,7 @@ if typing.TYPE_CHECKING:
     from .paypoints.client import AsyncPaypointsClient, PaypointsClient
     from .people.client import AsyncPeopleClient, PeopleClient
     from .query.client import AsyncQueryClient, QueryClient
+    from .session.client import AsyncSessionClient, SessionClient
     from .statistic.client import AsyncStatisticClient, StatisticClient
     from .subscription.client import AsyncSubscriptionClient, SubscriptionClient
     from .taptopay.client import AsyncTaptopayClient, TaptopayClient
@@ -256,6 +257,7 @@ class payabli:
         self._check_capture: typing.Optional[CheckCaptureClient] = None
         self._money_in: typing.Optional[MoneyInClient] = None
         self._token: typing.Optional[TokenClient] = None
+        self._session: typing.Optional[SessionClient] = None
         self._subscription: typing.Optional[SubscriptionClient] = None
         self._invoice: typing.Optional[InvoiceClient] = None
         self._payment_link: typing.Optional[PaymentLinkClient] = None
@@ -336,6 +338,14 @@ class payabli:
 
             self._token = TokenClient(client_wrapper=self._client_wrapper)
         return self._token
+
+    @property
+    def session(self):
+        if self._session is None:
+            from .session.client import SessionClient  # noqa: E402
+
+            self._session = SessionClient(client_wrapper=self._client_wrapper)
+        return self._session
 
     @property
     def subscription(self):
@@ -890,6 +900,7 @@ class Asyncpayabli:
         self._check_capture: typing.Optional[AsyncCheckCaptureClient] = None
         self._money_in: typing.Optional[AsyncMoneyInClient] = None
         self._token: typing.Optional[AsyncTokenClient] = None
+        self._session: typing.Optional[AsyncSessionClient] = None
         self._subscription: typing.Optional[AsyncSubscriptionClient] = None
         self._invoice: typing.Optional[AsyncInvoiceClient] = None
         self._payment_link: typing.Optional[AsyncPaymentLinkClient] = None
@@ -970,6 +981,14 @@ class Asyncpayabli:
 
             self._token = AsyncTokenClient(client_wrapper=self._client_wrapper)
         return self._token
+
+    @property
+    def session(self):
+        if self._session is None:
+            from .session.client import AsyncSessionClient  # noqa: E402
+
+            self._session = AsyncSessionClient(client_wrapper=self._client_wrapper)
+        return self._session
 
     @property
     def subscription(self):

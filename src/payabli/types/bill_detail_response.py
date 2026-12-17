@@ -52,10 +52,13 @@ class BillDetailResponse(UniversalBaseModel):
     check_data: typing_extensions.Annotated[
         typing.Optional[FileContent],
         FieldMetadata(alias="CheckData"),
-        pydantic.Field(alias="CheckData", description="Object referencing to paper check image."),
+        pydantic.Field(
+            alias="CheckData",
+            description="Object referencing the paper check image. `furl` is a Payabli-hosted link to the image. Downloading it requires an authenticated request from a caller with access to the payout's paypoint. You can also retrieve the image with [Get payout check image](/developers/api-reference/moneyout/get-payout-check-image) using `filename`.",
+        ),
     ] = None
     """
-    Object referencing to paper check image.
+    Object referencing the paper check image. `furl` is a Payabli-hosted link to the image. Downloading it requires an authenticated request from a caller with access to the payout's paypoint. You can also retrieve the image with [Get payout check image](/developers/api-reference/moneyout/get-payout-check-image) using `filename`.
     """
 
     check_number: typing_extensions.Annotated[
@@ -185,7 +188,7 @@ class BillDetailResponse(UniversalBaseModel):
         FieldMetadata(alias="Status"),
         pydantic.Field(
             alias="Status",
-            description="Internal status of transaction.\nPayout statuses, also known as money out transaction statuses, appear in the Payabli Portal and the API and describe where a payout transaction is in its lifecycle.\n| Status | Key | Description | Events |\n|--------|-----|-------------|---------|\n| **Authorized** | 11 | A payout is authorized. These are queued payouts, and nothing happens with them until they're captured. | Authorized |\n| **Captured** | 1 | A payout is captured and is now part of the batch for payout. | Captured |\n| **Canceled** | 0 | An authorized payout has been canceled. A captured payout can be canceled before batch close at 5 PM ET. | Cancelled |\n| **Processing** | 2 | A payout is being processed. | Waiting funds, Funded, Pending (payment type is pending), Generating check |\n| **Processed** | 3 | A payment method is defined for the vendor, and the payout has been sent to the recipient. | Open (vCard issued, ACH sent, check generated but not yet cashed), Processed (Payment Type is no longer pending), Reissued, Returned, Errored |\n| **OnHold** | 4 | A payout has been placed on hold and requires review before proceeding. | OnHold |\n| **Paid** | 5 | A payout has been paid and the recipient has redeemed the funds. | Paid (check cleared, vCard used, ACH settled) |",
+            description="Internal status of transaction.\nPayout statuses, also known as money out transaction statuses, appear in the Payabli Portal and the API and describe where a payout transaction is in its lifecycle.\n| Status | Key | Description | Events |\n|--------|-----|-------------|---------|\n| **Authorized** | 11 | A payout is authorized. These are queued payouts, and nothing happens with them until they're captured. | Authorized |\n| **Captured** | 1 | A payout is captured and is now part of the batch for payout. | Captured |\n| **Canceled** | 0 | An authorized payout has been canceled. For on-demand payouts, a captured payout can be canceled before batch close at 9 PM ET. For managed payables, see [Canceling payments](/guides/pay-out-managed-payables-overview#canceling-payments). | Cancelled |\n| **Processing** | 2 | A payout is being processed. | Waiting funds, Funded, Pending (payment type is pending), Generating check |\n| **Processed** | 3 | A payment method is defined for the vendor, and the payout has been sent to the recipient. | Open (vCard issued, ACH sent, check generated but not yet cashed), Processed (Payment Type is no longer pending), Reissued, Returned, Errored |\n| **OnHold** | 4 | A payout has been placed on hold and requires review before proceeding. | OnHold |\n| **Paid** | 5 | A payout has been paid and the recipient has redeemed the funds. | Paid (check cleared, vCard used, ACH settled) |",
         ),
     ] = None
     """
@@ -195,7 +198,7 @@ class BillDetailResponse(UniversalBaseModel):
     |--------|-----|-------------|---------|
     | **Authorized** | 11 | A payout is authorized. These are queued payouts, and nothing happens with them until they're captured. | Authorized |
     | **Captured** | 1 | A payout is captured and is now part of the batch for payout. | Captured |
-    | **Canceled** | 0 | An authorized payout has been canceled. A captured payout can be canceled before batch close at 5 PM ET. | Cancelled |
+    | **Canceled** | 0 | An authorized payout has been canceled. For on-demand payouts, a captured payout can be canceled before batch close at 9 PM ET. For managed payables, see [Canceling payments](/guides/pay-out-managed-payables-overview#canceling-payments). | Cancelled |
     | **Processing** | 2 | A payout is being processed. | Waiting funds, Funded, Pending (payment type is pending), Generating check |
     | **Processed** | 3 | A payment method is defined for the vendor, and the payout has been sent to the recipient. | Open (vCard issued, ACH sent, check generated but not yet cashed), Processed (Payment Type is no longer pending), Reissued, Returned, Errored |
     | **OnHold** | 4 | A payout has been placed on hold and requires review before proceeding. | OnHold |

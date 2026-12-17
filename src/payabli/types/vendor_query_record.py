@@ -181,8 +181,17 @@ class VendorQueryRecord(UniversalBaseModel):
         CreatedAt, FieldMetadata(alias="CreatedDate"), pydantic.Field(alias="CreatedDate")
     ]
     last_updated: typing_extensions.Annotated[
-        LastModified, FieldMetadata(alias="LastUpdated"), pydantic.Field(alias="LastUpdated")
+        LastModified,
+        FieldMetadata(alias="LastUpdated"),
+        pydantic.Field(
+            alias="LastUpdated",
+            description="Date and time the vendor record was last updated. This includes enrichment runs that write data to the vendor, which set `LastUpdated` to the same time as `EnrichedAt`. Enrichment runs with `applyEnrichmentData` set to `false` don't change it.",
+        ),
     ]
+    """
+    Date and time the vendor record was last updated. This includes enrichment runs that write data to the vendor, which set `LastUpdated` to the same time as `EnrichedAt`. Enrichment runs with `applyEnrichmentData` set to `false` don't change it.
+    """
+
     remit_address_1: typing_extensions.Annotated[
         typing.Optional[Remitaddress1], FieldMetadata(alias="remitAddress1"), pydantic.Field(alias="remitAddress1")
     ] = None

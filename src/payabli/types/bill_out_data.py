@@ -104,12 +104,13 @@ class BillOutData(UniversalBaseModel):
         FieldMetadata(alias="endDate"),
         pydantic.Field(
             alias="endDate",
-            description="End date for scheduled bills. Applied only in `Mode` = 1. Accepted\nformats: YYYY-MM-DD, MM/DD/YYYY.",
+            description="End date for recurring bills. Applied only when `mode` is `1`. When\nit's not sent, the end date is 20 years after the day the bill is\ncreated. Accepted formats: YYYY-MM-DD, MM/DD/YYYY.",
         ),
     ] = None
     """
-    End date for scheduled bills. Applied only in `Mode` = 1. Accepted
-    formats: YYYY-MM-DD, MM/DD/YYYY.
+    End date for recurring bills. Applied only when `mode` is `1`. When
+    it's not sent, the end date is 20 years after the day the bill is
+    created. Accepted formats: YYYY-MM-DD, MM/DD/YYYY.
     """
 
     frequency: typing.Optional[Frequency] = None
@@ -124,7 +125,9 @@ class BillOutData(UniversalBaseModel):
 
     mode: typing.Optional[int] = pydantic.Field(default=None)
     """
-    Bill mode: value `0` for one-time bills, `1` for scheduled bills.
+    Bill mode: value `0` for one-time bills, `1` for recurring bills. A
+    recurring bill is paid by an autopay that Payabli creates with the
+    bill. See [Recurring bills](/guides/pay-out-autopays-overview#recurring-bills).
     """
 
     net_amount: typing_extensions.Annotated[

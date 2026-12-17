@@ -6,12 +6,12 @@ import pydantic
 import typing_extensions
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from ..core.serialization import FieldMetadata
-from .business_address_deleted_response import BusinessAddressDeletedResponse
+from .paypoint_address_set_response import PaypointAddressSetResponse
 
 
-class BusinessAddressDeletedEnvelope(UniversalBaseModel):
+class PaypointAddressSetEnvelope(UniversalBaseModel):
     """
-    Standard boarding response envelope wrapping a removed business address.
+    Standard boarding response envelope wrapping a location's addresses.
     """
 
     success: bool = pydantic.Field()
@@ -33,9 +33,9 @@ class BusinessAddressDeletedEnvelope(UniversalBaseModel):
     The trace identifier for the request, useful for support.
     """
 
-    data: typing.Optional[BusinessAddressDeletedResponse] = pydantic.Field(default=None)
+    data: typing.Optional[PaypointAddressSetResponse] = pydantic.Field(default=None)
     """
-    The removed business address.
+    The location's addresses.
     """
 
     if IS_PYDANTIC_V2:

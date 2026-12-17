@@ -17,13 +17,7 @@ from ..errors.conflict_error import ConflictError
 from ..errors.internal_server_error import InternalServerError
 from ..errors.not_found_error import NotFoundError
 from ..errors.unauthorized_error import UnauthorizedError
-from ..types.address_type import AddressType
-from ..types.business_address import BusinessAddress
-from ..types.business_address_create import BusinessAddressCreate
-from ..types.business_address_deleted_envelope import BusinessAddressDeletedEnvelope
-from ..types.business_address_envelope import BusinessAddressEnvelope
 from ..types.business_address_list_envelope import BusinessAddressListEnvelope
-from ..types.business_address_location import BusinessAddressLocation
 from ..types.business_created_envelope import BusinessCreatedEnvelope
 from ..types.business_deactivated_envelope import BusinessDeactivatedEnvelope
 from ..types.business_detail_envelope import BusinessDetailEnvelope
@@ -33,8 +27,9 @@ from ..types.business_person_list_envelope import BusinessPersonListEnvelope
 from ..types.business_updated_envelope import BusinessUpdatedEnvelope
 from ..types.create_business_request_legal_structure import CreateBusinessRequestLegalStructure
 from ..types.create_business_request_operating_seasons_item import CreateBusinessRequestOperatingSeasonsItem
+from ..types.legal_address import LegalAddress
+from ..types.legal_address_update import LegalAddressUpdate
 from ..types.list_businesses_envelope import ListBusinessesEnvelope
-from ..types.payabli_error_body import PayabliErrorBody
 from ..types.payout_metrics import PayoutMetrics
 from ..types.person_address_request import PersonAddressRequest
 from ..types.person_type import PersonType
@@ -134,9 +129,9 @@ class RawBusinessesClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -180,7 +175,7 @@ class RawBusinessesClient:
         phone: typing.Optional[typing.Sequence[str]] = OMIT,
         emails: typing.Optional[typing.Sequence[str]] = OMIT,
         operating_seasons: typing.Optional[typing.Sequence[CreateBusinessRequestOperatingSeasonsItem]] = OMIT,
-        address_details: typing.Optional[typing.Sequence[BusinessAddressCreate]] = OMIT,
+        legal_address: typing.Optional[LegalAddress] = OMIT,
         payment_methods: typing.Optional[typing.Sequence[BusinessPaymentMethod]] = OMIT,
         custom_data: typing.Optional[typing.Dict[str, typing.Any]] = OMIT,
         is_foreign_owned: typing.Optional[bool] = OMIT,
@@ -250,8 +245,10 @@ class RawBusinessesClient:
         operating_seasons : typing.Optional[typing.Sequence[CreateBusinessRequestOperatingSeasonsItem]]
             The seasons the business operates in. Values are case-insensitive on input and returned capitalized.
 
-        address_details : typing.Optional[typing.Sequence[BusinessAddressCreate]]
-            The business's addresses.
+        legal_address : typing.Optional[LegalAddress]
+            The business's legal address. A request that sends `addressDetails`
+            instead returns `400`. An explicit `"addressDetails": null` is
+            accepted.
 
         payment_methods : typing.Optional[typing.Sequence[BusinessPaymentMethod]]
             The bank accounts and cards attached to the business.
@@ -315,8 +312,8 @@ class RawBusinessesClient:
                 "phone": phone,
                 "emails": emails,
                 "operatingSeasons": operating_seasons,
-                "addressDetails": convert_and_respect_annotation_metadata(
-                    object_=address_details, annotation=typing.Sequence[BusinessAddressCreate], direction="write"
+                "legalAddress": convert_and_respect_annotation_metadata(
+                    object_=legal_address, annotation=LegalAddress, direction="write"
                 ),
                 "paymentMethods": convert_and_respect_annotation_metadata(
                     object_=payment_methods, annotation=typing.Sequence[BusinessPaymentMethod], direction="write"
@@ -367,9 +364,9 @@ class RawBusinessesClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -447,9 +444,9 @@ class RawBusinessesClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -540,9 +537,9 @@ class RawBusinessesClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -609,7 +606,7 @@ class RawBusinessesClient:
         phone: typing.Optional[typing.Sequence[str]] = OMIT,
         emails: typing.Optional[typing.Sequence[str]] = OMIT,
         operating_seasons: typing.Optional[typing.Sequence[UpdateBusinessRequestOperatingSeasonsItem]] = OMIT,
-        address_details: typing.Optional[typing.Sequence[BusinessAddress]] = OMIT,
+        legal_address: typing.Optional[LegalAddressUpdate] = OMIT,
         payment_methods: typing.Optional[typing.Sequence[BusinessPaymentMethod]] = OMIT,
         custom_data: typing.Optional[typing.Dict[str, typing.Any]] = OMIT,
         is_foreign_owned: typing.Optional[bool] = OMIT,
@@ -622,7 +619,9 @@ class RawBusinessesClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[BusinessUpdatedEnvelope]:
         """
-        Applies a partial update to a business. Send only the fields you want to change.
+        Applies a partial update to a business. Send only the fields you want
+        to change. To change the business's legal address, send
+        `legalAddress` with the parts you want to change.
 
         Parameters
         ----------
@@ -677,11 +676,11 @@ class RawBusinessesClient:
         operating_seasons : typing.Optional[typing.Sequence[UpdateBusinessRequestOperatingSeasonsItem]]
             The seasons the business operates in. Values are case-insensitive on input and returned capitalized.
 
-        address_details : typing.Optional[typing.Sequence[BusinessAddress]]
-            A non-empty `addressDetails` is rejected on update. Manage a business's
-            addresses through the `/v2/businesses/{businessReference}/addresses`
-            endpoints instead. An omitted field or an empty array is accepted as
-            "no address change requested."
+        legal_address : typing.Optional[LegalAddressUpdate]
+            Changes to the business's legal address. Send only the parts you
+            want to change, and Payabli merges them over the stored legal
+            address. A request that sends `addressDetails` returns `400`. An
+            explicit `"addressDetails": null` is accepted.
 
         payment_methods : typing.Optional[typing.Sequence[BusinessPaymentMethod]]
             The bank accounts and cards attached to the business.
@@ -751,8 +750,8 @@ class RawBusinessesClient:
                 "phone": phone,
                 "emails": emails,
                 "operatingSeasons": operating_seasons,
-                "addressDetails": convert_and_respect_annotation_metadata(
-                    object_=address_details, annotation=typing.Sequence[BusinessAddress], direction="write"
+                "legalAddress": convert_and_respect_annotation_metadata(
+                    object_=legal_address, annotation=LegalAddressUpdate, direction="write"
                 ),
                 "paymentMethods": convert_and_respect_annotation_metadata(
                     object_=payment_methods, annotation=typing.Sequence[BusinessPaymentMethod], direction="write"
@@ -802,9 +801,9 @@ class RawBusinessesClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -882,9 +881,9 @@ class RawBusinessesClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -924,7 +923,14 @@ class RawBusinessesClient:
         self, business_reference: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> HttpResponse[BusinessAddressListEnvelope]:
         """
-        Lists the addresses on a business. Each address is identified by its `businessAddressReference`.
+        Returns the business's legal address and the addresses that belong to
+        each of its locations (paypoints). Only locations that have their own
+        addresses are listed, oldest first. The response isn't paged.
+
+        To change the legal address, use
+        [Update a business](/developers/api-reference/businesses/update-a-business)
+        with `legalAddress`. To manage one location's addresses, use
+        [Replace a paypoint's addresses](/developers/api-reference/paypoints/replace-paypoint-addresses).
 
         Parameters
         ----------
@@ -937,7 +943,7 @@ class RawBusinessesClient:
         Returns
         -------
         HttpResponse[BusinessAddressListEnvelope]
-            The business's addresses.
+            The business's legal address and its locations' own addresses.
         """
         _endpoint_auth_headers = self._client_wrapper.get_auth_headers_for_endpoint(security=[{"BearerAuth": []}])
         _response = self._client_wrapper.httpx_client.request(
@@ -962,483 +968,9 @@ class RawBusinessesClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
-                        parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            if _response.status_code == 404:
-                raise NotFoundError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
                         typing.Any,
                         parse_obj_as(
                             type_=typing.Any,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            if _response.status_code == 500:
-                raise InternalServerError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        typing.Any,
-                        parse_obj_as(
-                            type_=typing.Any,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            _response_json = _response.json()
-        except JSONDecodeError:
-            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
-        except ValidationError as e:
-            raise ParsingError(
-                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
-            )
-        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
-
-    def create_business_address(
-        self,
-        business_reference: str,
-        *,
-        type: AddressType,
-        address_line_1: str,
-        city_locality: str,
-        state_province: str,
-        postal_code: str,
-        country: str,
-        location: typing.Optional[BusinessAddressLocation] = OMIT,
-        address_line_2: typing.Optional[str] = OMIT,
-        floor: typing.Optional[str] = OMIT,
-        suite_apart_number: typing.Optional[str] = OMIT,
-        request_options: typing.Optional[RequestOptions] = None,
-    ) -> HttpResponse[BusinessAddressEnvelope]:
-        """
-        Adds an address to a business. Returns the new address and its `businessAddressReference`.
-
-        Parameters
-        ----------
-        business_reference : str
-            The business reference (`businessUuid`).
-
-        type : AddressType
-            The address role.
-
-        address_line_1 : str
-            The first line of the street address.
-
-        city_locality : str
-            The city or locality.
-
-        state_province : str
-            The state or province.
-
-        postal_code : str
-            The postal or ZIP code.
-
-        country : str
-            The two-character ISO country code.
-
-        location : typing.Optional[BusinessAddressLocation]
-            The physical use of the address.
-
-        address_line_2 : typing.Optional[str]
-            The second line of the street address.
-
-        floor : typing.Optional[str]
-            The floor, if applicable.
-
-        suite_apart_number : typing.Optional[str]
-            The suite or apartment number, if applicable.
-
-        request_options : typing.Optional[RequestOptions]
-            Request-specific configuration.
-
-        Returns
-        -------
-        HttpResponse[BusinessAddressEnvelope]
-            Address added.
-        """
-        _endpoint_auth_headers = self._client_wrapper.get_auth_headers_for_endpoint(security=[{"BearerAuth": []}])
-        _response = self._client_wrapper.httpx_client.request(
-            f"v2/businesses/{encode_path_param(business_reference)}/addresses",
-            method="POST",
-            json={
-                "type": type,
-                "location": location,
-                "addressLine1": address_line_1,
-                "addressLine2": address_line_2,
-                "cityLocality": city_locality,
-                "stateProvince": state_province,
-                "postalCode": postal_code,
-                "country": country,
-                "floor": floor,
-                "suiteApartNumber": suite_apart_number,
-            },
-            headers={
-                **_endpoint_auth_headers,
-                "content-type": "application/json",
-            },
-            request_options=request_options,
-            omit=OMIT,
-        )
-        try:
-            if 200 <= _response.status_code < 300:
-                _data = typing.cast(
-                    BusinessAddressEnvelope,
-                    parse_obj_as(
-                        type_=BusinessAddressEnvelope,  # type: ignore
-                        object_=_response.json(),
-                    ),
-                )
-                return HttpResponse(response=_response, data=_data)
-            if _response.status_code == 400:
-                raise BadRequestError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        typing.Any,
-                        parse_obj_as(
-                            type_=typing.Any,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            if _response.status_code == 401:
-                raise UnauthorizedError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        PayabliErrorBody,
-                        parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            if _response.status_code == 404:
-                raise NotFoundError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        typing.Any,
-                        parse_obj_as(
-                            type_=typing.Any,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            if _response.status_code == 500:
-                raise InternalServerError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        typing.Any,
-                        parse_obj_as(
-                            type_=typing.Any,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            _response_json = _response.json()
-        except JSONDecodeError:
-            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
-        except ValidationError as e:
-            raise ParsingError(
-                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
-            )
-        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
-
-    def get_business_address(
-        self,
-        business_reference: str,
-        business_address_reference: str,
-        *,
-        request_options: typing.Optional[RequestOptions] = None,
-    ) -> HttpResponse[BusinessAddressEnvelope]:
-        """
-        Retrieves a single business address by its `businessAddressReference`.
-
-        Parameters
-        ----------
-        business_reference : str
-            The business reference (`businessUuid`).
-
-        business_address_reference : str
-            The business address reference.
-
-        request_options : typing.Optional[RequestOptions]
-            Request-specific configuration.
-
-        Returns
-        -------
-        HttpResponse[BusinessAddressEnvelope]
-            The business address.
-        """
-        _endpoint_auth_headers = self._client_wrapper.get_auth_headers_for_endpoint(security=[{"BearerAuth": []}])
-        _response = self._client_wrapper.httpx_client.request(
-            f"v2/businesses/{encode_path_param(business_reference)}/addresses/{encode_path_param(business_address_reference)}",
-            method="GET",
-            headers={
-                **_endpoint_auth_headers,
-            },
-            request_options=request_options,
-        )
-        try:
-            if 200 <= _response.status_code < 300:
-                _data = typing.cast(
-                    BusinessAddressEnvelope,
-                    parse_obj_as(
-                        type_=BusinessAddressEnvelope,  # type: ignore
-                        object_=_response.json(),
-                    ),
-                )
-                return HttpResponse(response=_response, data=_data)
-            if _response.status_code == 401:
-                raise UnauthorizedError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        PayabliErrorBody,
-                        parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            if _response.status_code == 404:
-                raise NotFoundError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        typing.Any,
-                        parse_obj_as(
-                            type_=typing.Any,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            if _response.status_code == 500:
-                raise InternalServerError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        typing.Any,
-                        parse_obj_as(
-                            type_=typing.Any,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            _response_json = _response.json()
-        except JSONDecodeError:
-            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
-        except ValidationError as e:
-            raise ParsingError(
-                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
-            )
-        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
-
-    def delete_business_address(
-        self,
-        business_reference: str,
-        business_address_reference: str,
-        *,
-        request_options: typing.Optional[RequestOptions] = None,
-    ) -> HttpResponse[BusinessAddressDeletedEnvelope]:
-        """
-        Removes an address from a business.
-
-        Parameters
-        ----------
-        business_reference : str
-            The business reference (`businessUuid`).
-
-        business_address_reference : str
-            The business address reference.
-
-        request_options : typing.Optional[RequestOptions]
-            Request-specific configuration.
-
-        Returns
-        -------
-        HttpResponse[BusinessAddressDeletedEnvelope]
-            Address removed.
-        """
-        _endpoint_auth_headers = self._client_wrapper.get_auth_headers_for_endpoint(security=[{"BearerAuth": []}])
-        _response = self._client_wrapper.httpx_client.request(
-            f"v2/businesses/{encode_path_param(business_reference)}/addresses/{encode_path_param(business_address_reference)}",
-            method="DELETE",
-            headers={
-                **_endpoint_auth_headers,
-            },
-            request_options=request_options,
-        )
-        try:
-            if 200 <= _response.status_code < 300:
-                _data = typing.cast(
-                    BusinessAddressDeletedEnvelope,
-                    parse_obj_as(
-                        type_=BusinessAddressDeletedEnvelope,  # type: ignore
-                        object_=_response.json(),
-                    ),
-                )
-                return HttpResponse(response=_response, data=_data)
-            if _response.status_code == 401:
-                raise UnauthorizedError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        PayabliErrorBody,
-                        parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            if _response.status_code == 404:
-                raise NotFoundError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        typing.Any,
-                        parse_obj_as(
-                            type_=typing.Any,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            if _response.status_code == 500:
-                raise InternalServerError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        typing.Any,
-                        parse_obj_as(
-                            type_=typing.Any,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            _response_json = _response.json()
-        except JSONDecodeError:
-            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
-        except ValidationError as e:
-            raise ParsingError(
-                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
-            )
-        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
-
-    def update_business_address(
-        self,
-        business_reference: str,
-        business_address_reference: str,
-        *,
-        type: typing.Optional[AddressType] = OMIT,
-        location: typing.Optional[BusinessAddressLocation] = OMIT,
-        address_line_1: typing.Optional[str] = OMIT,
-        address_line_2: typing.Optional[str] = OMIT,
-        city_locality: typing.Optional[str] = OMIT,
-        state_province: typing.Optional[str] = OMIT,
-        postal_code: typing.Optional[str] = OMIT,
-        country: typing.Optional[str] = OMIT,
-        floor: typing.Optional[str] = OMIT,
-        suite_apart_number: typing.Optional[str] = OMIT,
-        request_options: typing.Optional[RequestOptions] = None,
-    ) -> HttpResponse[BusinessAddressEnvelope]:
-        """
-        Applies a partial update to a business address. Send only the fields you want to change; omitted fields are kept.
-
-        Parameters
-        ----------
-        business_reference : str
-            The business reference (`businessUuid`).
-
-        business_address_reference : str
-            The business address reference.
-
-        type : typing.Optional[AddressType]
-            The address role.
-
-        location : typing.Optional[BusinessAddressLocation]
-            The physical use of the address.
-
-        address_line_1 : typing.Optional[str]
-            The first line of the street address.
-
-        address_line_2 : typing.Optional[str]
-            The second line of the street address.
-
-        city_locality : typing.Optional[str]
-            The city or locality.
-
-        state_province : typing.Optional[str]
-            The state or province.
-
-        postal_code : typing.Optional[str]
-            The postal or ZIP code.
-
-        country : typing.Optional[str]
-            The two-character ISO country code.
-
-        floor : typing.Optional[str]
-            The floor, if applicable.
-
-        suite_apart_number : typing.Optional[str]
-            The suite or apartment number, if applicable.
-
-        request_options : typing.Optional[RequestOptions]
-            Request-specific configuration.
-
-        Returns
-        -------
-        HttpResponse[BusinessAddressEnvelope]
-            Address updated.
-        """
-        _endpoint_auth_headers = self._client_wrapper.get_auth_headers_for_endpoint(security=[{"BearerAuth": []}])
-        _response = self._client_wrapper.httpx_client.request(
-            f"v2/businesses/{encode_path_param(business_reference)}/addresses/{encode_path_param(business_address_reference)}",
-            method="PATCH",
-            json={
-                "type": type,
-                "location": location,
-                "addressLine1": address_line_1,
-                "addressLine2": address_line_2,
-                "cityLocality": city_locality,
-                "stateProvince": state_province,
-                "postalCode": postal_code,
-                "country": country,
-                "floor": floor,
-                "suiteApartNumber": suite_apart_number,
-            },
-            headers={
-                **_endpoint_auth_headers,
-                "content-type": "application/json",
-            },
-            request_options=request_options,
-            omit=OMIT,
-        )
-        try:
-            if 200 <= _response.status_code < 300:
-                _data = typing.cast(
-                    BusinessAddressEnvelope,
-                    parse_obj_as(
-                        type_=BusinessAddressEnvelope,  # type: ignore
-                        object_=_response.json(),
-                    ),
-                )
-                return HttpResponse(response=_response, data=_data)
-            if _response.status_code == 400:
-                raise BadRequestError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        typing.Any,
-                        parse_obj_as(
-                            type_=typing.Any,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            if _response.status_code == 401:
-                raise UnauthorizedError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        PayabliErrorBody,
-                        parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1516,9 +1048,9 @@ class RawBusinessesClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1686,9 +1218,9 @@ class RawBusinessesClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1769,9 +1301,9 @@ class RawBusinessesClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1844,9 +1376,9 @@ class RawBusinessesClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2013,9 +1545,9 @@ class RawBusinessesClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2141,9 +1673,9 @@ class AsyncRawBusinessesClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2187,7 +1719,7 @@ class AsyncRawBusinessesClient:
         phone: typing.Optional[typing.Sequence[str]] = OMIT,
         emails: typing.Optional[typing.Sequence[str]] = OMIT,
         operating_seasons: typing.Optional[typing.Sequence[CreateBusinessRequestOperatingSeasonsItem]] = OMIT,
-        address_details: typing.Optional[typing.Sequence[BusinessAddressCreate]] = OMIT,
+        legal_address: typing.Optional[LegalAddress] = OMIT,
         payment_methods: typing.Optional[typing.Sequence[BusinessPaymentMethod]] = OMIT,
         custom_data: typing.Optional[typing.Dict[str, typing.Any]] = OMIT,
         is_foreign_owned: typing.Optional[bool] = OMIT,
@@ -2257,8 +1789,10 @@ class AsyncRawBusinessesClient:
         operating_seasons : typing.Optional[typing.Sequence[CreateBusinessRequestOperatingSeasonsItem]]
             The seasons the business operates in. Values are case-insensitive on input and returned capitalized.
 
-        address_details : typing.Optional[typing.Sequence[BusinessAddressCreate]]
-            The business's addresses.
+        legal_address : typing.Optional[LegalAddress]
+            The business's legal address. A request that sends `addressDetails`
+            instead returns `400`. An explicit `"addressDetails": null` is
+            accepted.
 
         payment_methods : typing.Optional[typing.Sequence[BusinessPaymentMethod]]
             The bank accounts and cards attached to the business.
@@ -2324,8 +1858,8 @@ class AsyncRawBusinessesClient:
                 "phone": phone,
                 "emails": emails,
                 "operatingSeasons": operating_seasons,
-                "addressDetails": convert_and_respect_annotation_metadata(
-                    object_=address_details, annotation=typing.Sequence[BusinessAddressCreate], direction="write"
+                "legalAddress": convert_and_respect_annotation_metadata(
+                    object_=legal_address, annotation=LegalAddress, direction="write"
                 ),
                 "paymentMethods": convert_and_respect_annotation_metadata(
                     object_=payment_methods, annotation=typing.Sequence[BusinessPaymentMethod], direction="write"
@@ -2376,9 +1910,9 @@ class AsyncRawBusinessesClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2458,9 +1992,9 @@ class AsyncRawBusinessesClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2553,9 +2087,9 @@ class AsyncRawBusinessesClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2622,7 +2156,7 @@ class AsyncRawBusinessesClient:
         phone: typing.Optional[typing.Sequence[str]] = OMIT,
         emails: typing.Optional[typing.Sequence[str]] = OMIT,
         operating_seasons: typing.Optional[typing.Sequence[UpdateBusinessRequestOperatingSeasonsItem]] = OMIT,
-        address_details: typing.Optional[typing.Sequence[BusinessAddress]] = OMIT,
+        legal_address: typing.Optional[LegalAddressUpdate] = OMIT,
         payment_methods: typing.Optional[typing.Sequence[BusinessPaymentMethod]] = OMIT,
         custom_data: typing.Optional[typing.Dict[str, typing.Any]] = OMIT,
         is_foreign_owned: typing.Optional[bool] = OMIT,
@@ -2635,7 +2169,9 @@ class AsyncRawBusinessesClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[BusinessUpdatedEnvelope]:
         """
-        Applies a partial update to a business. Send only the fields you want to change.
+        Applies a partial update to a business. Send only the fields you want
+        to change. To change the business's legal address, send
+        `legalAddress` with the parts you want to change.
 
         Parameters
         ----------
@@ -2690,11 +2226,11 @@ class AsyncRawBusinessesClient:
         operating_seasons : typing.Optional[typing.Sequence[UpdateBusinessRequestOperatingSeasonsItem]]
             The seasons the business operates in. Values are case-insensitive on input and returned capitalized.
 
-        address_details : typing.Optional[typing.Sequence[BusinessAddress]]
-            A non-empty `addressDetails` is rejected on update. Manage a business's
-            addresses through the `/v2/businesses/{businessReference}/addresses`
-            endpoints instead. An omitted field or an empty array is accepted as
-            "no address change requested."
+        legal_address : typing.Optional[LegalAddressUpdate]
+            Changes to the business's legal address. Send only the parts you
+            want to change, and Payabli merges them over the stored legal
+            address. A request that sends `addressDetails` returns `400`. An
+            explicit `"addressDetails": null` is accepted.
 
         payment_methods : typing.Optional[typing.Sequence[BusinessPaymentMethod]]
             The bank accounts and cards attached to the business.
@@ -2766,8 +2302,8 @@ class AsyncRawBusinessesClient:
                 "phone": phone,
                 "emails": emails,
                 "operatingSeasons": operating_seasons,
-                "addressDetails": convert_and_respect_annotation_metadata(
-                    object_=address_details, annotation=typing.Sequence[BusinessAddress], direction="write"
+                "legalAddress": convert_and_respect_annotation_metadata(
+                    object_=legal_address, annotation=LegalAddressUpdate, direction="write"
                 ),
                 "paymentMethods": convert_and_respect_annotation_metadata(
                     object_=payment_methods, annotation=typing.Sequence[BusinessPaymentMethod], direction="write"
@@ -2817,9 +2353,9 @@ class AsyncRawBusinessesClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2899,9 +2435,9 @@ class AsyncRawBusinessesClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2941,7 +2477,14 @@ class AsyncRawBusinessesClient:
         self, business_reference: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> AsyncHttpResponse[BusinessAddressListEnvelope]:
         """
-        Lists the addresses on a business. Each address is identified by its `businessAddressReference`.
+        Returns the business's legal address and the addresses that belong to
+        each of its locations (paypoints). Only locations that have their own
+        addresses are listed, oldest first. The response isn't paged.
+
+        To change the legal address, use
+        [Update a business](/developers/api-reference/businesses/update-a-business)
+        with `legalAddress`. To manage one location's addresses, use
+        [Replace a paypoint's addresses](/developers/api-reference/paypoints/replace-paypoint-addresses).
 
         Parameters
         ----------
@@ -2954,7 +2497,7 @@ class AsyncRawBusinessesClient:
         Returns
         -------
         AsyncHttpResponse[BusinessAddressListEnvelope]
-            The business's addresses.
+            The business's legal address and its locations' own addresses.
         """
         _endpoint_auth_headers = await self._client_wrapper.async_get_auth_headers_for_endpoint(
             security=[{"BearerAuth": []}]
@@ -2981,491 +2524,9 @@ class AsyncRawBusinessesClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
-                        parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            if _response.status_code == 404:
-                raise NotFoundError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
                         typing.Any,
                         parse_obj_as(
                             type_=typing.Any,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            if _response.status_code == 500:
-                raise InternalServerError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        typing.Any,
-                        parse_obj_as(
-                            type_=typing.Any,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            _response_json = _response.json()
-        except JSONDecodeError:
-            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
-        except ValidationError as e:
-            raise ParsingError(
-                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
-            )
-        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
-
-    async def create_business_address(
-        self,
-        business_reference: str,
-        *,
-        type: AddressType,
-        address_line_1: str,
-        city_locality: str,
-        state_province: str,
-        postal_code: str,
-        country: str,
-        location: typing.Optional[BusinessAddressLocation] = OMIT,
-        address_line_2: typing.Optional[str] = OMIT,
-        floor: typing.Optional[str] = OMIT,
-        suite_apart_number: typing.Optional[str] = OMIT,
-        request_options: typing.Optional[RequestOptions] = None,
-    ) -> AsyncHttpResponse[BusinessAddressEnvelope]:
-        """
-        Adds an address to a business. Returns the new address and its `businessAddressReference`.
-
-        Parameters
-        ----------
-        business_reference : str
-            The business reference (`businessUuid`).
-
-        type : AddressType
-            The address role.
-
-        address_line_1 : str
-            The first line of the street address.
-
-        city_locality : str
-            The city or locality.
-
-        state_province : str
-            The state or province.
-
-        postal_code : str
-            The postal or ZIP code.
-
-        country : str
-            The two-character ISO country code.
-
-        location : typing.Optional[BusinessAddressLocation]
-            The physical use of the address.
-
-        address_line_2 : typing.Optional[str]
-            The second line of the street address.
-
-        floor : typing.Optional[str]
-            The floor, if applicable.
-
-        suite_apart_number : typing.Optional[str]
-            The suite or apartment number, if applicable.
-
-        request_options : typing.Optional[RequestOptions]
-            Request-specific configuration.
-
-        Returns
-        -------
-        AsyncHttpResponse[BusinessAddressEnvelope]
-            Address added.
-        """
-        _endpoint_auth_headers = await self._client_wrapper.async_get_auth_headers_for_endpoint(
-            security=[{"BearerAuth": []}]
-        )
-        _response = await self._client_wrapper.httpx_client.request(
-            f"v2/businesses/{encode_path_param(business_reference)}/addresses",
-            method="POST",
-            json={
-                "type": type,
-                "location": location,
-                "addressLine1": address_line_1,
-                "addressLine2": address_line_2,
-                "cityLocality": city_locality,
-                "stateProvince": state_province,
-                "postalCode": postal_code,
-                "country": country,
-                "floor": floor,
-                "suiteApartNumber": suite_apart_number,
-            },
-            headers={
-                **_endpoint_auth_headers,
-                "content-type": "application/json",
-            },
-            request_options=request_options,
-            omit=OMIT,
-        )
-        try:
-            if 200 <= _response.status_code < 300:
-                _data = typing.cast(
-                    BusinessAddressEnvelope,
-                    parse_obj_as(
-                        type_=BusinessAddressEnvelope,  # type: ignore
-                        object_=_response.json(),
-                    ),
-                )
-                return AsyncHttpResponse(response=_response, data=_data)
-            if _response.status_code == 400:
-                raise BadRequestError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        typing.Any,
-                        parse_obj_as(
-                            type_=typing.Any,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            if _response.status_code == 401:
-                raise UnauthorizedError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        PayabliErrorBody,
-                        parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            if _response.status_code == 404:
-                raise NotFoundError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        typing.Any,
-                        parse_obj_as(
-                            type_=typing.Any,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            if _response.status_code == 500:
-                raise InternalServerError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        typing.Any,
-                        parse_obj_as(
-                            type_=typing.Any,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            _response_json = _response.json()
-        except JSONDecodeError:
-            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
-        except ValidationError as e:
-            raise ParsingError(
-                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
-            )
-        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
-
-    async def get_business_address(
-        self,
-        business_reference: str,
-        business_address_reference: str,
-        *,
-        request_options: typing.Optional[RequestOptions] = None,
-    ) -> AsyncHttpResponse[BusinessAddressEnvelope]:
-        """
-        Retrieves a single business address by its `businessAddressReference`.
-
-        Parameters
-        ----------
-        business_reference : str
-            The business reference (`businessUuid`).
-
-        business_address_reference : str
-            The business address reference.
-
-        request_options : typing.Optional[RequestOptions]
-            Request-specific configuration.
-
-        Returns
-        -------
-        AsyncHttpResponse[BusinessAddressEnvelope]
-            The business address.
-        """
-        _endpoint_auth_headers = await self._client_wrapper.async_get_auth_headers_for_endpoint(
-            security=[{"BearerAuth": []}]
-        )
-        _response = await self._client_wrapper.httpx_client.request(
-            f"v2/businesses/{encode_path_param(business_reference)}/addresses/{encode_path_param(business_address_reference)}",
-            method="GET",
-            headers={
-                **_endpoint_auth_headers,
-            },
-            request_options=request_options,
-        )
-        try:
-            if 200 <= _response.status_code < 300:
-                _data = typing.cast(
-                    BusinessAddressEnvelope,
-                    parse_obj_as(
-                        type_=BusinessAddressEnvelope,  # type: ignore
-                        object_=_response.json(),
-                    ),
-                )
-                return AsyncHttpResponse(response=_response, data=_data)
-            if _response.status_code == 401:
-                raise UnauthorizedError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        PayabliErrorBody,
-                        parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            if _response.status_code == 404:
-                raise NotFoundError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        typing.Any,
-                        parse_obj_as(
-                            type_=typing.Any,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            if _response.status_code == 500:
-                raise InternalServerError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        typing.Any,
-                        parse_obj_as(
-                            type_=typing.Any,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            _response_json = _response.json()
-        except JSONDecodeError:
-            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
-        except ValidationError as e:
-            raise ParsingError(
-                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
-            )
-        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
-
-    async def delete_business_address(
-        self,
-        business_reference: str,
-        business_address_reference: str,
-        *,
-        request_options: typing.Optional[RequestOptions] = None,
-    ) -> AsyncHttpResponse[BusinessAddressDeletedEnvelope]:
-        """
-        Removes an address from a business.
-
-        Parameters
-        ----------
-        business_reference : str
-            The business reference (`businessUuid`).
-
-        business_address_reference : str
-            The business address reference.
-
-        request_options : typing.Optional[RequestOptions]
-            Request-specific configuration.
-
-        Returns
-        -------
-        AsyncHttpResponse[BusinessAddressDeletedEnvelope]
-            Address removed.
-        """
-        _endpoint_auth_headers = await self._client_wrapper.async_get_auth_headers_for_endpoint(
-            security=[{"BearerAuth": []}]
-        )
-        _response = await self._client_wrapper.httpx_client.request(
-            f"v2/businesses/{encode_path_param(business_reference)}/addresses/{encode_path_param(business_address_reference)}",
-            method="DELETE",
-            headers={
-                **_endpoint_auth_headers,
-            },
-            request_options=request_options,
-        )
-        try:
-            if 200 <= _response.status_code < 300:
-                _data = typing.cast(
-                    BusinessAddressDeletedEnvelope,
-                    parse_obj_as(
-                        type_=BusinessAddressDeletedEnvelope,  # type: ignore
-                        object_=_response.json(),
-                    ),
-                )
-                return AsyncHttpResponse(response=_response, data=_data)
-            if _response.status_code == 401:
-                raise UnauthorizedError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        PayabliErrorBody,
-                        parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            if _response.status_code == 404:
-                raise NotFoundError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        typing.Any,
-                        parse_obj_as(
-                            type_=typing.Any,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            if _response.status_code == 500:
-                raise InternalServerError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        typing.Any,
-                        parse_obj_as(
-                            type_=typing.Any,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            _response_json = _response.json()
-        except JSONDecodeError:
-            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
-        except ValidationError as e:
-            raise ParsingError(
-                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
-            )
-        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
-
-    async def update_business_address(
-        self,
-        business_reference: str,
-        business_address_reference: str,
-        *,
-        type: typing.Optional[AddressType] = OMIT,
-        location: typing.Optional[BusinessAddressLocation] = OMIT,
-        address_line_1: typing.Optional[str] = OMIT,
-        address_line_2: typing.Optional[str] = OMIT,
-        city_locality: typing.Optional[str] = OMIT,
-        state_province: typing.Optional[str] = OMIT,
-        postal_code: typing.Optional[str] = OMIT,
-        country: typing.Optional[str] = OMIT,
-        floor: typing.Optional[str] = OMIT,
-        suite_apart_number: typing.Optional[str] = OMIT,
-        request_options: typing.Optional[RequestOptions] = None,
-    ) -> AsyncHttpResponse[BusinessAddressEnvelope]:
-        """
-        Applies a partial update to a business address. Send only the fields you want to change; omitted fields are kept.
-
-        Parameters
-        ----------
-        business_reference : str
-            The business reference (`businessUuid`).
-
-        business_address_reference : str
-            The business address reference.
-
-        type : typing.Optional[AddressType]
-            The address role.
-
-        location : typing.Optional[BusinessAddressLocation]
-            The physical use of the address.
-
-        address_line_1 : typing.Optional[str]
-            The first line of the street address.
-
-        address_line_2 : typing.Optional[str]
-            The second line of the street address.
-
-        city_locality : typing.Optional[str]
-            The city or locality.
-
-        state_province : typing.Optional[str]
-            The state or province.
-
-        postal_code : typing.Optional[str]
-            The postal or ZIP code.
-
-        country : typing.Optional[str]
-            The two-character ISO country code.
-
-        floor : typing.Optional[str]
-            The floor, if applicable.
-
-        suite_apart_number : typing.Optional[str]
-            The suite or apartment number, if applicable.
-
-        request_options : typing.Optional[RequestOptions]
-            Request-specific configuration.
-
-        Returns
-        -------
-        AsyncHttpResponse[BusinessAddressEnvelope]
-            Address updated.
-        """
-        _endpoint_auth_headers = await self._client_wrapper.async_get_auth_headers_for_endpoint(
-            security=[{"BearerAuth": []}]
-        )
-        _response = await self._client_wrapper.httpx_client.request(
-            f"v2/businesses/{encode_path_param(business_reference)}/addresses/{encode_path_param(business_address_reference)}",
-            method="PATCH",
-            json={
-                "type": type,
-                "location": location,
-                "addressLine1": address_line_1,
-                "addressLine2": address_line_2,
-                "cityLocality": city_locality,
-                "stateProvince": state_province,
-                "postalCode": postal_code,
-                "country": country,
-                "floor": floor,
-                "suiteApartNumber": suite_apart_number,
-            },
-            headers={
-                **_endpoint_auth_headers,
-                "content-type": "application/json",
-            },
-            request_options=request_options,
-            omit=OMIT,
-        )
-        try:
-            if 200 <= _response.status_code < 300:
-                _data = typing.cast(
-                    BusinessAddressEnvelope,
-                    parse_obj_as(
-                        type_=BusinessAddressEnvelope,  # type: ignore
-                        object_=_response.json(),
-                    ),
-                )
-                return AsyncHttpResponse(response=_response, data=_data)
-            if _response.status_code == 400:
-                raise BadRequestError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        typing.Any,
-                        parse_obj_as(
-                            type_=typing.Any,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            if _response.status_code == 401:
-                raise UnauthorizedError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        PayabliErrorBody,
-                        parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -3545,9 +2606,9 @@ class AsyncRawBusinessesClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -3717,9 +2778,9 @@ class AsyncRawBusinessesClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -3802,9 +2863,9 @@ class AsyncRawBusinessesClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -3879,9 +2940,9 @@ class AsyncRawBusinessesClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -4050,9 +3111,9 @@ class AsyncRawBusinessesClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),

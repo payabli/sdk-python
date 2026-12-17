@@ -377,7 +377,7 @@ class MoneyInClient:
         self, trans_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> TransactionQueryRecordsCustomer:
         """
-        Retrieve a processed transaction's details.
+        Retrieve a processed transaction's details. With a public API token or a temporary token, personal fields return `null`. See [API tokens](/developers/api-tokens#personal-data-and-public-or-temporary-tokens).
 
         Parameters
         ----------
@@ -1726,7 +1726,7 @@ class AsyncMoneyInClient:
         self, trans_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> TransactionQueryRecordsCustomer:
         """
-        Retrieve a processed transaction's details.
+        Retrieve a processed transaction's details. With a public API token or a temporary token, personal fields return `null`. See [API tokens](/developers/api-tokens#personal-data-and-public-or-temporary-tokens).
 
         Parameters
         ----------

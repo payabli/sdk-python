@@ -123,8 +123,9 @@ class RawBillClient:
             Due date of bill. Send the date in YYYY-MM-DD format. The API also accepts ISO 8601 date-time values but keeps only the date.
 
         end_date : typing.Optional[dt.date]
-            End date for scheduled bills. Applied only in `Mode` = 1. Accepted
-            formats: YYYY-MM-DD, MM/DD/YYYY.
+            End date for recurring bills. Applied only when `mode` is `1`. When
+            it's not sent, the end date is 20 years after the day the bill is
+            created. Accepted formats: YYYY-MM-DD, MM/DD/YYYY.
 
         frequency : typing.Optional[Frequency]
 
@@ -132,7 +133,9 @@ class RawBillClient:
             Lot number associated with the bill.
 
         mode : typing.Optional[int]
-            Bill mode: value `0` for one-time bills, `1` for scheduled bills.
+            Bill mode: value `0` for one-time bills, `1` for recurring bills. A
+            recurring bill is paid by an autopay that Payabli creates with the
+            bill. See [Recurring bills](/guides/pay-out-autopays-overview#recurring-bills).
 
         net_amount : typing.Optional[float]
             Net amount owed in bill. Required when adding a bill.
@@ -229,9 +232,9 @@ class RawBillClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -322,9 +325,9 @@ class RawBillClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -387,7 +390,18 @@ class RawBillClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[EditBillResponse]:
         """
-        Updates a bill by ID.
+        Updates a bill by ID. Only unpaid bills with an Active status can be updated.
+
+        When the bill is a recurring bill (`mode` is `1`), changing its total amount (`totalAmount`), due date, frequency, or end date also updates its autopay. Changing only `netAmount` doesn't change the autopay's amount. A paused autopay stays paused. Other changes, such as comments, don't affect the autopay. A schedule change needs a due date after today and an end date after the due date, or the request returns error `3211`. An end date that isn't after today returns error `3408`.
+
+        Changing `mode` has these effects:
+
+        - Setting `mode` to `1` creates the bill's autopay and removes the bill's own vendor links. If the bill is part of a vendor link that covers other payable bills, the request returns `400`. Delete that vendor link first.
+        - Setting `mode` to `0` deletes the bill's autopay. Canceling the bill by setting `status` to `-99` also deletes it.
+
+        You can't change the vendor of a recurring bill. Sending a different vendor returns `400`. To pay a different vendor, delete the bill and create a new one.
+
+        If the autopay can't be updated, the request returns an error and the bill isn't saved. See [Recurring bills](/guides/pay-out-autopays-overview#recurring-bills).
 
         Parameters
         ----------
@@ -433,8 +447,9 @@ class RawBillClient:
             Due date of bill. Send the date in YYYY-MM-DD format. The API also accepts ISO 8601 date-time values but keeps only the date.
 
         end_date : typing.Optional[dt.date]
-            End date for scheduled bills. Applied only in `Mode` = 1. Accepted
-            formats: YYYY-MM-DD, MM/DD/YYYY.
+            End date for recurring bills. Applied only when `mode` is `1`. When
+            it's not sent, the end date is 20 years after the day the bill is
+            created. Accepted formats: YYYY-MM-DD, MM/DD/YYYY.
 
         frequency : typing.Optional[Frequency]
 
@@ -442,7 +457,9 @@ class RawBillClient:
             Lot number associated with the bill.
 
         mode : typing.Optional[int]
-            Bill mode: value `0` for one-time bills, `1` for scheduled bills.
+            Bill mode: value `0` for one-time bills, `1` for recurring bills. A
+            recurring bill is paid by an autopay that Payabli creates with the
+            bill. See [Recurring bills](/guides/pay-out-autopays-overview#recurring-bills).
 
         net_amount : typing.Optional[float]
             Net amount owed in bill. Required when adding a bill.
@@ -537,9 +554,9 @@ class RawBillClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -580,6 +597,8 @@ class RawBillClient:
     ) -> HttpResponse[BillResponse]:
         """
         Deletes a bill by ID.
+
+        When the bill is a recurring bill (`mode` is `1`), Payabli deletes its autopay first. If the autopay can't be deleted, the bill isn't deleted either.
 
         Parameters
         ----------
@@ -630,9 +649,9 @@ class RawBillClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -739,9 +758,9 @@ class RawBillClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -848,9 +867,9 @@ class RawBillClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -962,9 +981,9 @@ class RawBillClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1059,9 +1078,9 @@ class RawBillClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1166,9 +1185,9 @@ class RawBillClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1329,9 +1348,9 @@ class RawBillClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1492,9 +1511,9 @@ class RawBillClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1612,8 +1631,9 @@ class AsyncRawBillClient:
             Due date of bill. Send the date in YYYY-MM-DD format. The API also accepts ISO 8601 date-time values but keeps only the date.
 
         end_date : typing.Optional[dt.date]
-            End date for scheduled bills. Applied only in `Mode` = 1. Accepted
-            formats: YYYY-MM-DD, MM/DD/YYYY.
+            End date for recurring bills. Applied only when `mode` is `1`. When
+            it's not sent, the end date is 20 years after the day the bill is
+            created. Accepted formats: YYYY-MM-DD, MM/DD/YYYY.
 
         frequency : typing.Optional[Frequency]
 
@@ -1621,7 +1641,9 @@ class AsyncRawBillClient:
             Lot number associated with the bill.
 
         mode : typing.Optional[int]
-            Bill mode: value `0` for one-time bills, `1` for scheduled bills.
+            Bill mode: value `0` for one-time bills, `1` for recurring bills. A
+            recurring bill is paid by an autopay that Payabli creates with the
+            bill. See [Recurring bills](/guides/pay-out-autopays-overview#recurring-bills).
 
         net_amount : typing.Optional[float]
             Net amount owed in bill. Required when adding a bill.
@@ -1718,9 +1740,9 @@ class AsyncRawBillClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1811,9 +1833,9 @@ class AsyncRawBillClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1876,7 +1898,18 @@ class AsyncRawBillClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[EditBillResponse]:
         """
-        Updates a bill by ID.
+        Updates a bill by ID. Only unpaid bills with an Active status can be updated.
+
+        When the bill is a recurring bill (`mode` is `1`), changing its total amount (`totalAmount`), due date, frequency, or end date also updates its autopay. Changing only `netAmount` doesn't change the autopay's amount. A paused autopay stays paused. Other changes, such as comments, don't affect the autopay. A schedule change needs a due date after today and an end date after the due date, or the request returns error `3211`. An end date that isn't after today returns error `3408`.
+
+        Changing `mode` has these effects:
+
+        - Setting `mode` to `1` creates the bill's autopay and removes the bill's own vendor links. If the bill is part of a vendor link that covers other payable bills, the request returns `400`. Delete that vendor link first.
+        - Setting `mode` to `0` deletes the bill's autopay. Canceling the bill by setting `status` to `-99` also deletes it.
+
+        You can't change the vendor of a recurring bill. Sending a different vendor returns `400`. To pay a different vendor, delete the bill and create a new one.
+
+        If the autopay can't be updated, the request returns an error and the bill isn't saved. See [Recurring bills](/guides/pay-out-autopays-overview#recurring-bills).
 
         Parameters
         ----------
@@ -1922,8 +1955,9 @@ class AsyncRawBillClient:
             Due date of bill. Send the date in YYYY-MM-DD format. The API also accepts ISO 8601 date-time values but keeps only the date.
 
         end_date : typing.Optional[dt.date]
-            End date for scheduled bills. Applied only in `Mode` = 1. Accepted
-            formats: YYYY-MM-DD, MM/DD/YYYY.
+            End date for recurring bills. Applied only when `mode` is `1`. When
+            it's not sent, the end date is 20 years after the day the bill is
+            created. Accepted formats: YYYY-MM-DD, MM/DD/YYYY.
 
         frequency : typing.Optional[Frequency]
 
@@ -1931,7 +1965,9 @@ class AsyncRawBillClient:
             Lot number associated with the bill.
 
         mode : typing.Optional[int]
-            Bill mode: value `0` for one-time bills, `1` for scheduled bills.
+            Bill mode: value `0` for one-time bills, `1` for recurring bills. A
+            recurring bill is paid by an autopay that Payabli creates with the
+            bill. See [Recurring bills](/guides/pay-out-autopays-overview#recurring-bills).
 
         net_amount : typing.Optional[float]
             Net amount owed in bill. Required when adding a bill.
@@ -2026,9 +2062,9 @@ class AsyncRawBillClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2069,6 +2105,8 @@ class AsyncRawBillClient:
     ) -> AsyncHttpResponse[BillResponse]:
         """
         Deletes a bill by ID.
+
+        When the bill is a recurring bill (`mode` is `1`), Payabli deletes its autopay first. If the autopay can't be deleted, the bill isn't deleted either.
 
         Parameters
         ----------
@@ -2119,9 +2157,9 @@ class AsyncRawBillClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2228,9 +2266,9 @@ class AsyncRawBillClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2337,9 +2375,9 @@ class AsyncRawBillClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2451,9 +2489,9 @@ class AsyncRawBillClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2548,9 +2586,9 @@ class AsyncRawBillClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2655,9 +2693,9 @@ class AsyncRawBillClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2818,9 +2856,9 @@ class AsyncRawBillClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2981,9 +3019,9 @@ class AsyncRawBillClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),

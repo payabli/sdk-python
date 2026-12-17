@@ -6,7 +6,7 @@ import pydantic
 import typing_extensions
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from ..core.serialization import FieldMetadata
-from .business_address_response import BusinessAddressResponse
+from .business_addresses_response import BusinessAddressesResponse
 
 
 class BusinessAddressListEnvelope(UniversalBaseModel):
@@ -33,9 +33,9 @@ class BusinessAddressListEnvelope(UniversalBaseModel):
     The trace identifier for the request, useful for support.
     """
 
-    data: typing.Optional[typing.List[BusinessAddressResponse]] = pydantic.Field(default=None)
+    data: typing.Optional[BusinessAddressesResponse] = pydantic.Field(default=None)
     """
-    The business's addresses.
+    The business's legal address and its locations' own addresses.
     """
 
     if IS_PYDANTIC_V2:

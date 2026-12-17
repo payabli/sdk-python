@@ -5,13 +5,7 @@ import typing
 
 from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.request_options import RequestOptions
-from ..types.address_type import AddressType
-from ..types.business_address import BusinessAddress
-from ..types.business_address_create import BusinessAddressCreate
-from ..types.business_address_deleted_envelope import BusinessAddressDeletedEnvelope
-from ..types.business_address_envelope import BusinessAddressEnvelope
 from ..types.business_address_list_envelope import BusinessAddressListEnvelope
-from ..types.business_address_location import BusinessAddressLocation
 from ..types.business_created_envelope import BusinessCreatedEnvelope
 from ..types.business_deactivated_envelope import BusinessDeactivatedEnvelope
 from ..types.business_detail_envelope import BusinessDetailEnvelope
@@ -21,6 +15,8 @@ from ..types.business_person_list_envelope import BusinessPersonListEnvelope
 from ..types.business_updated_envelope import BusinessUpdatedEnvelope
 from ..types.create_business_request_legal_structure import CreateBusinessRequestLegalStructure
 from ..types.create_business_request_operating_seasons_item import CreateBusinessRequestOperatingSeasonsItem
+from ..types.legal_address import LegalAddress
+from ..types.legal_address_update import LegalAddressUpdate
 from ..types.list_businesses_envelope import ListBusinessesEnvelope
 from ..types.payout_metrics import PayoutMetrics
 from ..types.person_address_request import PersonAddressRequest
@@ -144,7 +140,7 @@ class BusinessesClient:
         phone: typing.Optional[typing.Sequence[str]] = OMIT,
         emails: typing.Optional[typing.Sequence[str]] = OMIT,
         operating_seasons: typing.Optional[typing.Sequence[CreateBusinessRequestOperatingSeasonsItem]] = OMIT,
-        address_details: typing.Optional[typing.Sequence[BusinessAddressCreate]] = OMIT,
+        legal_address: typing.Optional[LegalAddress] = OMIT,
         payment_methods: typing.Optional[typing.Sequence[BusinessPaymentMethod]] = OMIT,
         custom_data: typing.Optional[typing.Dict[str, typing.Any]] = OMIT,
         is_foreign_owned: typing.Optional[bool] = OMIT,
@@ -214,8 +210,10 @@ class BusinessesClient:
         operating_seasons : typing.Optional[typing.Sequence[CreateBusinessRequestOperatingSeasonsItem]]
             The seasons the business operates in. Values are case-insensitive on input and returned capitalized.
 
-        address_details : typing.Optional[typing.Sequence[BusinessAddressCreate]]
-            The business's addresses.
+        legal_address : typing.Optional[LegalAddress]
+            The business's legal address. A request that sends `addressDetails`
+            instead returns `400`. An explicit `"addressDetails": null` is
+            accepted.
 
         payment_methods : typing.Optional[typing.Sequence[BusinessPaymentMethod]]
             The bank accounts and cards attached to the business.
@@ -260,7 +258,7 @@ class BusinessesClient:
 
         Examples
         --------
-        from payabli import BusinessPaymentMethod, payabli
+        from payabli import BusinessPaymentMethod, LegalAddress, payabli
 
         client = payabli(
             client_id="YOUR_CLIENT_ID",
@@ -274,6 +272,14 @@ class BusinessesClient:
             phone=["3055551212"],
             emails=["ops@example.com"],
             merchant_cat_code="5814",
+            legal_address=LegalAddress(
+                address_line_1="200 Sesame Blvd",
+                address_line_2="Suite 150",
+                city_locality="New York",
+                state_province="NY",
+                postal_code="10001",
+                country="US",
+            ),
             payment_methods=[
                 BusinessPaymentMethod(
                     type="bank_account",
@@ -319,7 +325,7 @@ class BusinessesClient:
             phone=phone,
             emails=emails,
             operating_seasons=operating_seasons,
-            address_details=address_details,
+            legal_address=legal_address,
             payment_methods=payment_methods,
             custom_data=custom_data,
             is_foreign_owned=is_foreign_owned,
@@ -434,7 +440,7 @@ class BusinessesClient:
         phone: typing.Optional[typing.Sequence[str]] = OMIT,
         emails: typing.Optional[typing.Sequence[str]] = OMIT,
         operating_seasons: typing.Optional[typing.Sequence[UpdateBusinessRequestOperatingSeasonsItem]] = OMIT,
-        address_details: typing.Optional[typing.Sequence[BusinessAddress]] = OMIT,
+        legal_address: typing.Optional[LegalAddressUpdate] = OMIT,
         payment_methods: typing.Optional[typing.Sequence[BusinessPaymentMethod]] = OMIT,
         custom_data: typing.Optional[typing.Dict[str, typing.Any]] = OMIT,
         is_foreign_owned: typing.Optional[bool] = OMIT,
@@ -447,7 +453,9 @@ class BusinessesClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> BusinessUpdatedEnvelope:
         """
-        Applies a partial update to a business. Send only the fields you want to change.
+        Applies a partial update to a business. Send only the fields you want
+        to change. To change the business's legal address, send
+        `legalAddress` with the parts you want to change.
 
         Parameters
         ----------
@@ -502,11 +510,11 @@ class BusinessesClient:
         operating_seasons : typing.Optional[typing.Sequence[UpdateBusinessRequestOperatingSeasonsItem]]
             The seasons the business operates in. Values are case-insensitive on input and returned capitalized.
 
-        address_details : typing.Optional[typing.Sequence[BusinessAddress]]
-            A non-empty `addressDetails` is rejected on update. Manage a business's
-            addresses through the `/v2/businesses/{businessReference}/addresses`
-            endpoints instead. An omitted field or an empty array is accepted as
-            "no address change requested."
+        legal_address : typing.Optional[LegalAddressUpdate]
+            Changes to the business's legal address. Send only the parts you
+            want to change, and Payabli merges them over the stored legal
+            address. A request that sends `addressDetails` returns `400`. An
+            explicit `"addressDetails": null` is accepted.
 
         payment_methods : typing.Optional[typing.Sequence[BusinessPaymentMethod]]
             The bank accounts and cards attached to the business.
@@ -586,7 +594,7 @@ class BusinessesClient:
             phone=phone,
             emails=emails,
             operating_seasons=operating_seasons,
-            address_details=address_details,
+            legal_address=legal_address,
             payment_methods=payment_methods,
             custom_data=custom_data,
             is_foreign_owned=is_foreign_owned,
@@ -638,7 +646,14 @@ class BusinessesClient:
         self, business_reference: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> BusinessAddressListEnvelope:
         """
-        Lists the addresses on a business. Each address is identified by its `businessAddressReference`.
+        Returns the business's legal address and the addresses that belong to
+        each of its locations (paypoints). Only locations that have their own
+        addresses are listed, oldest first. The response isn't paged.
+
+        To change the legal address, use
+        [Update a business](/developers/api-reference/businesses/update-a-business)
+        with `legalAddress`. To manage one location's addresses, use
+        [Replace a paypoint's addresses](/developers/api-reference/paypoints/replace-paypoint-addresses).
 
         Parameters
         ----------
@@ -651,7 +666,7 @@ class BusinessesClient:
         Returns
         -------
         BusinessAddressListEnvelope
-            The business's addresses.
+            The business's legal address and its locations' own addresses.
 
         Examples
         --------
@@ -666,288 +681,6 @@ class BusinessesClient:
         )
         """
         _response = self._raw_client.list_business_addresses(business_reference, request_options=request_options)
-        return _response.data
-
-    def create_business_address(
-        self,
-        business_reference: str,
-        *,
-        type: AddressType,
-        address_line_1: str,
-        city_locality: str,
-        state_province: str,
-        postal_code: str,
-        country: str,
-        location: typing.Optional[BusinessAddressLocation] = OMIT,
-        address_line_2: typing.Optional[str] = OMIT,
-        floor: typing.Optional[str] = OMIT,
-        suite_apart_number: typing.Optional[str] = OMIT,
-        request_options: typing.Optional[RequestOptions] = None,
-    ) -> BusinessAddressEnvelope:
-        """
-        Adds an address to a business. Returns the new address and its `businessAddressReference`.
-
-        Parameters
-        ----------
-        business_reference : str
-            The business reference (`businessUuid`).
-
-        type : AddressType
-            The address role.
-
-        address_line_1 : str
-            The first line of the street address.
-
-        city_locality : str
-            The city or locality.
-
-        state_province : str
-            The state or province.
-
-        postal_code : str
-            The postal or ZIP code.
-
-        country : str
-            The two-character ISO country code.
-
-        location : typing.Optional[BusinessAddressLocation]
-            The physical use of the address.
-
-        address_line_2 : typing.Optional[str]
-            The second line of the street address.
-
-        floor : typing.Optional[str]
-            The floor, if applicable.
-
-        suite_apart_number : typing.Optional[str]
-            The suite or apartment number, if applicable.
-
-        request_options : typing.Optional[RequestOptions]
-            Request-specific configuration.
-
-        Returns
-        -------
-        BusinessAddressEnvelope
-            Address added.
-
-        Examples
-        --------
-        from payabli import payabli
-
-        client = payabli(
-            client_id="YOUR_CLIENT_ID",
-            client_secret="YOUR_CLIENT_SECRET",
-        )
-        client.businesses.create_business_address(
-            business_reference="019fed1a-3d6e-75d3-a81e-cba3874b0a55",
-            type="mailing",
-            location="warehouse",
-            address_line_1="202 Warehouse Ln",
-            city_locality="Austin",
-            state_province="TX",
-            postal_code="73302",
-            country="US",
-        )
-        """
-        _response = self._raw_client.create_business_address(
-            business_reference,
-            type=type,
-            address_line_1=address_line_1,
-            city_locality=city_locality,
-            state_province=state_province,
-            postal_code=postal_code,
-            country=country,
-            location=location,
-            address_line_2=address_line_2,
-            floor=floor,
-            suite_apart_number=suite_apart_number,
-            request_options=request_options,
-        )
-        return _response.data
-
-    def get_business_address(
-        self,
-        business_reference: str,
-        business_address_reference: str,
-        *,
-        request_options: typing.Optional[RequestOptions] = None,
-    ) -> BusinessAddressEnvelope:
-        """
-        Retrieves a single business address by its `businessAddressReference`.
-
-        Parameters
-        ----------
-        business_reference : str
-            The business reference (`businessUuid`).
-
-        business_address_reference : str
-            The business address reference.
-
-        request_options : typing.Optional[RequestOptions]
-            Request-specific configuration.
-
-        Returns
-        -------
-        BusinessAddressEnvelope
-            The business address.
-
-        Examples
-        --------
-        from payabli import payabli
-
-        client = payabli(
-            client_id="YOUR_CLIENT_ID",
-            client_secret="YOUR_CLIENT_SECRET",
-        )
-        client.businesses.get_business_address(
-            business_reference="019fed1a-3d6e-75d3-a81e-cba3874b0a55",
-            business_address_reference="019fed1a-84a6-7043-a6c0-e8aa2d4bec36",
-        )
-        """
-        _response = self._raw_client.get_business_address(
-            business_reference, business_address_reference, request_options=request_options
-        )
-        return _response.data
-
-    def delete_business_address(
-        self,
-        business_reference: str,
-        business_address_reference: str,
-        *,
-        request_options: typing.Optional[RequestOptions] = None,
-    ) -> BusinessAddressDeletedEnvelope:
-        """
-        Removes an address from a business.
-
-        Parameters
-        ----------
-        business_reference : str
-            The business reference (`businessUuid`).
-
-        business_address_reference : str
-            The business address reference.
-
-        request_options : typing.Optional[RequestOptions]
-            Request-specific configuration.
-
-        Returns
-        -------
-        BusinessAddressDeletedEnvelope
-            Address removed.
-
-        Examples
-        --------
-        from payabli import payabli
-
-        client = payabli(
-            client_id="YOUR_CLIENT_ID",
-            client_secret="YOUR_CLIENT_SECRET",
-        )
-        client.businesses.delete_business_address(
-            business_reference="019fed1a-3d6e-75d3-a81e-cba3874b0a55",
-            business_address_reference="019fed1a-67d6-768a-b4cc-29d4299e21d9",
-        )
-        """
-        _response = self._raw_client.delete_business_address(
-            business_reference, business_address_reference, request_options=request_options
-        )
-        return _response.data
-
-    def update_business_address(
-        self,
-        business_reference: str,
-        business_address_reference: str,
-        *,
-        type: typing.Optional[AddressType] = OMIT,
-        location: typing.Optional[BusinessAddressLocation] = OMIT,
-        address_line_1: typing.Optional[str] = OMIT,
-        address_line_2: typing.Optional[str] = OMIT,
-        city_locality: typing.Optional[str] = OMIT,
-        state_province: typing.Optional[str] = OMIT,
-        postal_code: typing.Optional[str] = OMIT,
-        country: typing.Optional[str] = OMIT,
-        floor: typing.Optional[str] = OMIT,
-        suite_apart_number: typing.Optional[str] = OMIT,
-        request_options: typing.Optional[RequestOptions] = None,
-    ) -> BusinessAddressEnvelope:
-        """
-        Applies a partial update to a business address. Send only the fields you want to change; omitted fields are kept.
-
-        Parameters
-        ----------
-        business_reference : str
-            The business reference (`businessUuid`).
-
-        business_address_reference : str
-            The business address reference.
-
-        type : typing.Optional[AddressType]
-            The address role.
-
-        location : typing.Optional[BusinessAddressLocation]
-            The physical use of the address.
-
-        address_line_1 : typing.Optional[str]
-            The first line of the street address.
-
-        address_line_2 : typing.Optional[str]
-            The second line of the street address.
-
-        city_locality : typing.Optional[str]
-            The city or locality.
-
-        state_province : typing.Optional[str]
-            The state or province.
-
-        postal_code : typing.Optional[str]
-            The postal or ZIP code.
-
-        country : typing.Optional[str]
-            The two-character ISO country code.
-
-        floor : typing.Optional[str]
-            The floor, if applicable.
-
-        suite_apart_number : typing.Optional[str]
-            The suite or apartment number, if applicable.
-
-        request_options : typing.Optional[RequestOptions]
-            Request-specific configuration.
-
-        Returns
-        -------
-        BusinessAddressEnvelope
-            Address updated.
-
-        Examples
-        --------
-        from payabli import payabli
-
-        client = payabli(
-            client_id="YOUR_CLIENT_ID",
-            client_secret="YOUR_CLIENT_SECRET",
-        )
-        client.businesses.update_business_address(
-            business_reference="019fed1a-3d6e-75d3-a81e-cba3874b0a55",
-            business_address_reference="019fed1a-67d6-768a-b4cc-29d4299e21d9",
-            type="billing",
-        )
-        """
-        _response = self._raw_client.update_business_address(
-            business_reference,
-            business_address_reference,
-            type=type,
-            location=location,
-            address_line_1=address_line_1,
-            address_line_2=address_line_2,
-            city_locality=city_locality,
-            state_province=state_province,
-            postal_code=postal_code,
-            country=country,
-            floor=floor,
-            suite_apart_number=suite_apart_number,
-            request_options=request_options,
-        )
         return _response.data
 
     def list_business_people(
@@ -1427,7 +1160,7 @@ class AsyncBusinessesClient:
         phone: typing.Optional[typing.Sequence[str]] = OMIT,
         emails: typing.Optional[typing.Sequence[str]] = OMIT,
         operating_seasons: typing.Optional[typing.Sequence[CreateBusinessRequestOperatingSeasonsItem]] = OMIT,
-        address_details: typing.Optional[typing.Sequence[BusinessAddressCreate]] = OMIT,
+        legal_address: typing.Optional[LegalAddress] = OMIT,
         payment_methods: typing.Optional[typing.Sequence[BusinessPaymentMethod]] = OMIT,
         custom_data: typing.Optional[typing.Dict[str, typing.Any]] = OMIT,
         is_foreign_owned: typing.Optional[bool] = OMIT,
@@ -1497,8 +1230,10 @@ class AsyncBusinessesClient:
         operating_seasons : typing.Optional[typing.Sequence[CreateBusinessRequestOperatingSeasonsItem]]
             The seasons the business operates in. Values are case-insensitive on input and returned capitalized.
 
-        address_details : typing.Optional[typing.Sequence[BusinessAddressCreate]]
-            The business's addresses.
+        legal_address : typing.Optional[LegalAddress]
+            The business's legal address. A request that sends `addressDetails`
+            instead returns `400`. An explicit `"addressDetails": null` is
+            accepted.
 
         payment_methods : typing.Optional[typing.Sequence[BusinessPaymentMethod]]
             The bank accounts and cards attached to the business.
@@ -1545,7 +1280,7 @@ class AsyncBusinessesClient:
         --------
         import asyncio
 
-        from payabli import Asyncpayabli, BusinessPaymentMethod
+        from payabli import Asyncpayabli, BusinessPaymentMethod, LegalAddress
 
         client = Asyncpayabli(
             client_id="YOUR_CLIENT_ID",
@@ -1562,6 +1297,14 @@ class AsyncBusinessesClient:
                 phone=["3055551212"],
                 emails=["ops@example.com"],
                 merchant_cat_code="5814",
+                legal_address=LegalAddress(
+                    address_line_1="200 Sesame Blvd",
+                    address_line_2="Suite 150",
+                    city_locality="New York",
+                    state_province="NY",
+                    postal_code="10001",
+                    country="US",
+                ),
                 payment_methods=[
                     BusinessPaymentMethod(
                         type="bank_account",
@@ -1610,7 +1353,7 @@ class AsyncBusinessesClient:
             phone=phone,
             emails=emails,
             operating_seasons=operating_seasons,
-            address_details=address_details,
+            legal_address=legal_address,
             payment_methods=payment_methods,
             custom_data=custom_data,
             is_foreign_owned=is_foreign_owned,
@@ -1741,7 +1484,7 @@ class AsyncBusinessesClient:
         phone: typing.Optional[typing.Sequence[str]] = OMIT,
         emails: typing.Optional[typing.Sequence[str]] = OMIT,
         operating_seasons: typing.Optional[typing.Sequence[UpdateBusinessRequestOperatingSeasonsItem]] = OMIT,
-        address_details: typing.Optional[typing.Sequence[BusinessAddress]] = OMIT,
+        legal_address: typing.Optional[LegalAddressUpdate] = OMIT,
         payment_methods: typing.Optional[typing.Sequence[BusinessPaymentMethod]] = OMIT,
         custom_data: typing.Optional[typing.Dict[str, typing.Any]] = OMIT,
         is_foreign_owned: typing.Optional[bool] = OMIT,
@@ -1754,7 +1497,9 @@ class AsyncBusinessesClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> BusinessUpdatedEnvelope:
         """
-        Applies a partial update to a business. Send only the fields you want to change.
+        Applies a partial update to a business. Send only the fields you want
+        to change. To change the business's legal address, send
+        `legalAddress` with the parts you want to change.
 
         Parameters
         ----------
@@ -1809,11 +1554,11 @@ class AsyncBusinessesClient:
         operating_seasons : typing.Optional[typing.Sequence[UpdateBusinessRequestOperatingSeasonsItem]]
             The seasons the business operates in. Values are case-insensitive on input and returned capitalized.
 
-        address_details : typing.Optional[typing.Sequence[BusinessAddress]]
-            A non-empty `addressDetails` is rejected on update. Manage a business's
-            addresses through the `/v2/businesses/{businessReference}/addresses`
-            endpoints instead. An omitted field or an empty array is accepted as
-            "no address change requested."
+        legal_address : typing.Optional[LegalAddressUpdate]
+            Changes to the business's legal address. Send only the parts you
+            want to change, and Payabli merges them over the stored legal
+            address. A request that sends `addressDetails` returns `400`. An
+            explicit `"addressDetails": null` is accepted.
 
         payment_methods : typing.Optional[typing.Sequence[BusinessPaymentMethod]]
             The bank accounts and cards attached to the business.
@@ -1901,7 +1646,7 @@ class AsyncBusinessesClient:
             phone=phone,
             emails=emails,
             operating_seasons=operating_seasons,
-            address_details=address_details,
+            legal_address=legal_address,
             payment_methods=payment_methods,
             custom_data=custom_data,
             is_foreign_owned=is_foreign_owned,
@@ -1961,7 +1706,14 @@ class AsyncBusinessesClient:
         self, business_reference: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> BusinessAddressListEnvelope:
         """
-        Lists the addresses on a business. Each address is identified by its `businessAddressReference`.
+        Returns the business's legal address and the addresses that belong to
+        each of its locations (paypoints). Only locations that have their own
+        addresses are listed, oldest first. The response isn't paged.
+
+        To change the legal address, use
+        [Update a business](/developers/api-reference/businesses/update-a-business)
+        with `legalAddress`. To manage one location's addresses, use
+        [Replace a paypoint's addresses](/developers/api-reference/paypoints/replace-paypoint-addresses).
 
         Parameters
         ----------
@@ -1974,7 +1726,7 @@ class AsyncBusinessesClient:
         Returns
         -------
         BusinessAddressListEnvelope
-            The business's addresses.
+            The business's legal address and its locations' own addresses.
 
         Examples
         --------
@@ -1997,320 +1749,6 @@ class AsyncBusinessesClient:
         asyncio.run(main())
         """
         _response = await self._raw_client.list_business_addresses(business_reference, request_options=request_options)
-        return _response.data
-
-    async def create_business_address(
-        self,
-        business_reference: str,
-        *,
-        type: AddressType,
-        address_line_1: str,
-        city_locality: str,
-        state_province: str,
-        postal_code: str,
-        country: str,
-        location: typing.Optional[BusinessAddressLocation] = OMIT,
-        address_line_2: typing.Optional[str] = OMIT,
-        floor: typing.Optional[str] = OMIT,
-        suite_apart_number: typing.Optional[str] = OMIT,
-        request_options: typing.Optional[RequestOptions] = None,
-    ) -> BusinessAddressEnvelope:
-        """
-        Adds an address to a business. Returns the new address and its `businessAddressReference`.
-
-        Parameters
-        ----------
-        business_reference : str
-            The business reference (`businessUuid`).
-
-        type : AddressType
-            The address role.
-
-        address_line_1 : str
-            The first line of the street address.
-
-        city_locality : str
-            The city or locality.
-
-        state_province : str
-            The state or province.
-
-        postal_code : str
-            The postal or ZIP code.
-
-        country : str
-            The two-character ISO country code.
-
-        location : typing.Optional[BusinessAddressLocation]
-            The physical use of the address.
-
-        address_line_2 : typing.Optional[str]
-            The second line of the street address.
-
-        floor : typing.Optional[str]
-            The floor, if applicable.
-
-        suite_apart_number : typing.Optional[str]
-            The suite or apartment number, if applicable.
-
-        request_options : typing.Optional[RequestOptions]
-            Request-specific configuration.
-
-        Returns
-        -------
-        BusinessAddressEnvelope
-            Address added.
-
-        Examples
-        --------
-        import asyncio
-
-        from payabli import Asyncpayabli
-
-        client = Asyncpayabli(
-            client_id="YOUR_CLIENT_ID",
-            client_secret="YOUR_CLIENT_SECRET",
-        )
-
-
-        async def main() -> None:
-            await client.businesses.create_business_address(
-                business_reference="019fed1a-3d6e-75d3-a81e-cba3874b0a55",
-                type="mailing",
-                location="warehouse",
-                address_line_1="202 Warehouse Ln",
-                city_locality="Austin",
-                state_province="TX",
-                postal_code="73302",
-                country="US",
-            )
-
-
-        asyncio.run(main())
-        """
-        _response = await self._raw_client.create_business_address(
-            business_reference,
-            type=type,
-            address_line_1=address_line_1,
-            city_locality=city_locality,
-            state_province=state_province,
-            postal_code=postal_code,
-            country=country,
-            location=location,
-            address_line_2=address_line_2,
-            floor=floor,
-            suite_apart_number=suite_apart_number,
-            request_options=request_options,
-        )
-        return _response.data
-
-    async def get_business_address(
-        self,
-        business_reference: str,
-        business_address_reference: str,
-        *,
-        request_options: typing.Optional[RequestOptions] = None,
-    ) -> BusinessAddressEnvelope:
-        """
-        Retrieves a single business address by its `businessAddressReference`.
-
-        Parameters
-        ----------
-        business_reference : str
-            The business reference (`businessUuid`).
-
-        business_address_reference : str
-            The business address reference.
-
-        request_options : typing.Optional[RequestOptions]
-            Request-specific configuration.
-
-        Returns
-        -------
-        BusinessAddressEnvelope
-            The business address.
-
-        Examples
-        --------
-        import asyncio
-
-        from payabli import Asyncpayabli
-
-        client = Asyncpayabli(
-            client_id="YOUR_CLIENT_ID",
-            client_secret="YOUR_CLIENT_SECRET",
-        )
-
-
-        async def main() -> None:
-            await client.businesses.get_business_address(
-                business_reference="019fed1a-3d6e-75d3-a81e-cba3874b0a55",
-                business_address_reference="019fed1a-84a6-7043-a6c0-e8aa2d4bec36",
-            )
-
-
-        asyncio.run(main())
-        """
-        _response = await self._raw_client.get_business_address(
-            business_reference, business_address_reference, request_options=request_options
-        )
-        return _response.data
-
-    async def delete_business_address(
-        self,
-        business_reference: str,
-        business_address_reference: str,
-        *,
-        request_options: typing.Optional[RequestOptions] = None,
-    ) -> BusinessAddressDeletedEnvelope:
-        """
-        Removes an address from a business.
-
-        Parameters
-        ----------
-        business_reference : str
-            The business reference (`businessUuid`).
-
-        business_address_reference : str
-            The business address reference.
-
-        request_options : typing.Optional[RequestOptions]
-            Request-specific configuration.
-
-        Returns
-        -------
-        BusinessAddressDeletedEnvelope
-            Address removed.
-
-        Examples
-        --------
-        import asyncio
-
-        from payabli import Asyncpayabli
-
-        client = Asyncpayabli(
-            client_id="YOUR_CLIENT_ID",
-            client_secret="YOUR_CLIENT_SECRET",
-        )
-
-
-        async def main() -> None:
-            await client.businesses.delete_business_address(
-                business_reference="019fed1a-3d6e-75d3-a81e-cba3874b0a55",
-                business_address_reference="019fed1a-67d6-768a-b4cc-29d4299e21d9",
-            )
-
-
-        asyncio.run(main())
-        """
-        _response = await self._raw_client.delete_business_address(
-            business_reference, business_address_reference, request_options=request_options
-        )
-        return _response.data
-
-    async def update_business_address(
-        self,
-        business_reference: str,
-        business_address_reference: str,
-        *,
-        type: typing.Optional[AddressType] = OMIT,
-        location: typing.Optional[BusinessAddressLocation] = OMIT,
-        address_line_1: typing.Optional[str] = OMIT,
-        address_line_2: typing.Optional[str] = OMIT,
-        city_locality: typing.Optional[str] = OMIT,
-        state_province: typing.Optional[str] = OMIT,
-        postal_code: typing.Optional[str] = OMIT,
-        country: typing.Optional[str] = OMIT,
-        floor: typing.Optional[str] = OMIT,
-        suite_apart_number: typing.Optional[str] = OMIT,
-        request_options: typing.Optional[RequestOptions] = None,
-    ) -> BusinessAddressEnvelope:
-        """
-        Applies a partial update to a business address. Send only the fields you want to change; omitted fields are kept.
-
-        Parameters
-        ----------
-        business_reference : str
-            The business reference (`businessUuid`).
-
-        business_address_reference : str
-            The business address reference.
-
-        type : typing.Optional[AddressType]
-            The address role.
-
-        location : typing.Optional[BusinessAddressLocation]
-            The physical use of the address.
-
-        address_line_1 : typing.Optional[str]
-            The first line of the street address.
-
-        address_line_2 : typing.Optional[str]
-            The second line of the street address.
-
-        city_locality : typing.Optional[str]
-            The city or locality.
-
-        state_province : typing.Optional[str]
-            The state or province.
-
-        postal_code : typing.Optional[str]
-            The postal or ZIP code.
-
-        country : typing.Optional[str]
-            The two-character ISO country code.
-
-        floor : typing.Optional[str]
-            The floor, if applicable.
-
-        suite_apart_number : typing.Optional[str]
-            The suite or apartment number, if applicable.
-
-        request_options : typing.Optional[RequestOptions]
-            Request-specific configuration.
-
-        Returns
-        -------
-        BusinessAddressEnvelope
-            Address updated.
-
-        Examples
-        --------
-        import asyncio
-
-        from payabli import Asyncpayabli
-
-        client = Asyncpayabli(
-            client_id="YOUR_CLIENT_ID",
-            client_secret="YOUR_CLIENT_SECRET",
-        )
-
-
-        async def main() -> None:
-            await client.businesses.update_business_address(
-                business_reference="019fed1a-3d6e-75d3-a81e-cba3874b0a55",
-                business_address_reference="019fed1a-67d6-768a-b4cc-29d4299e21d9",
-                type="billing",
-            )
-
-
-        asyncio.run(main())
-        """
-        _response = await self._raw_client.update_business_address(
-            business_reference,
-            business_address_reference,
-            type=type,
-            location=location,
-            address_line_1=address_line_1,
-            address_line_2=address_line_2,
-            city_locality=city_locality,
-            state_province=state_province,
-            postal_code=postal_code,
-            country=country,
-            floor=floor,
-            suite_apart_number=suite_apart_number,
-            request_options=request_options,
-        )
         return _response.data
 
     async def list_business_people(

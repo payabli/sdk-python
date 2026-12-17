@@ -7,10 +7,10 @@ import pydantic
 import typing_extensions
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from ..core.serialization import FieldMetadata
-from .business_address_create import BusinessAddressCreate
 from .business_payment_method import BusinessPaymentMethod
 from .create_business_request_legal_structure import CreateBusinessRequestLegalStructure
 from .create_business_request_operating_seasons_item import CreateBusinessRequestOperatingSeasonsItem
+from .legal_address import LegalAddress
 from .payout_metrics import PayoutMetrics
 from .processing_metrics import ProcessingMetrics
 
@@ -152,13 +152,18 @@ class CreateBusinessRequest(UniversalBaseModel):
     The seasons the business operates in. Values are case-insensitive on input and returned capitalized.
     """
 
-    address_details: typing_extensions.Annotated[
-        typing.Optional[typing.List[BusinessAddressCreate]],
-        FieldMetadata(alias="addressDetails"),
-        pydantic.Field(alias="addressDetails", description="The business's addresses."),
+    legal_address: typing_extensions.Annotated[
+        typing.Optional[LegalAddress],
+        FieldMetadata(alias="legalAddress"),
+        pydantic.Field(
+            alias="legalAddress",
+            description='The business\'s legal address. A request that sends `addressDetails`\ninstead returns `400`. An explicit `"addressDetails": null` is\naccepted.',
+        ),
     ] = None
     """
-    The business's addresses.
+    The business's legal address. A request that sends `addressDetails`
+    instead returns `400`. An explicit `"addressDetails": null` is
+    accepted.
     """
 
     payment_methods: typing_extensions.Annotated[

@@ -6,23 +6,43 @@ import pydantic
 import typing_extensions
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from ..core.serialization import FieldMetadata
-from .address_type import AddressType
 from .business_address_location import BusinessAddressLocation
+from .paypoint_address_type import PaypointAddressType
 
 
-class BusinessAddress(UniversalBaseModel):
+class PaypointAddressResponse(UniversalBaseModel):
     """
-    An address associated with a business.
+    One of a location's own addresses.
     """
 
-    type: typing.Optional[AddressType] = pydantic.Field(default=None)
+    paypoint_address_reference: typing_extensions.Annotated[
+        typing.Optional[str],
+        FieldMetadata(alias="paypointAddressReference"),
+        pydantic.Field(alias="paypointAddressReference", description="The reference of the location's own address."),
+    ] = None
+    """
+    The reference of the location's own address.
+    """
+
+    business_address_reference: typing_extensions.Annotated[
+        typing.Optional[str],
+        FieldMetadata(alias="businessAddressReference"),
+        pydantic.Field(
+            alias="businessAddressReference", description="Not used on a location's own address. Always `null`."
+        ),
+    ] = None
+    """
+    Not used on a location's own address. Always `null`.
+    """
+
+    type: typing.Optional[PaypointAddressType] = pydantic.Field(default=None)
     """
     The address role.
     """
 
     location: typing.Optional[BusinessAddressLocation] = pydantic.Field(default=None)
     """
-    The physical use of the address. Defaults to `other`.
+    The physical use of the address.
     """
 
     address_line_1: typing_extensions.Annotated[

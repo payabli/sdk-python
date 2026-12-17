@@ -149,8 +149,17 @@ class AssociatedVendor(UniversalBaseModel):
         typing.Optional[BillingDataResponse], FieldMetadata(alias="BillingData"), pydantic.Field(alias="BillingData")
     ] = None
     payment_method: typing_extensions.Annotated[
-        typing.Optional[str], FieldMetadata(alias="PaymentMethod"), pydantic.Field(alias="PaymentMethod")
+        typing.Optional[str],
+        FieldMetadata(alias="PaymentMethod"),
+        pydantic.Field(
+            alias="PaymentMethod",
+            description="The vendor's preferred payment method. It doesn't decide how a payout is sent, which comes from `paymentMethod.method` in the payout request. It's separate from the vendor's default stored method.",
+        ),
     ] = None
+    """
+    The vendor's preferred payment method. It doesn't decide how a payout is sent, which comes from `paymentMethod.method` in the payout request. It's separate from the vendor's default stored method.
+    """
+
     vendor_status: typing_extensions.Annotated[
         typing.Optional[Vendorstatus], FieldMetadata(alias="VendorStatus"), pydantic.Field(alias="VendorStatus")
     ] = None

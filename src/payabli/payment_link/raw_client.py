@@ -202,9 +202,9 @@ class RawPaymentLinkClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -246,6 +246,7 @@ class RawPaymentLinkClient:
         *,
         amount_fixed: typing.Optional[bool] = None,
         mail_2: typing.Optional[str] = None,
+        expiration_date: typing.Optional[str] = None,
         idempotency_key: typing.Optional[IdempotencyKey] = None,
         contact_us: typing.Optional[ContactElement] = OMIT,
         logo: typing.Optional[Element] = OMIT,
@@ -262,6 +263,8 @@ class RawPaymentLinkClient:
         """
         Generates a payment link for a bill from the bill ID. The vendor receives a secure page where they can select their preferred payment method (ACH, virtual card, or check) and complete the payment.
 
+        You can't generate a payment link for a recurring bill (`mode` is `1`), because its autopay pays it. The request returns `400`.
+
         Parameters
         ----------
         bill_id : int
@@ -272,6 +275,18 @@ class RawPaymentLinkClient:
 
         mail_2 : typing.Optional[str]
             List of recipient email addresses. When there is more than one, separate them by a semicolon (;).
+
+        expiration_date : typing.Optional[str]
+            The date the payment link expires, in `YYYY-MM-DD` format. It must be
+            after today (UTC), or the request fails with `Expiration date must be
+            in the future.` The link expires at the start of that day, so a vendor can
+            use it through the day before. To keep a link open through a given
+            day, set `expirationDate` to the day after.
+
+            If you leave it out and Payabli emails the link, Payabli sets the
+            link to expire 30 days after the send. If
+            you leave it out and Payabli never emails the link, the link doesn't
+            expire.
 
         idempotency_key : typing.Optional[IdempotencyKey]
             _Optional but recommended_ A unique ID that you can include to prevent duplicating objects or transactions in the case that a request is sent more than once. This key isn't generated in Payabli, you must generate it yourself. This key persists for 2 minutes. After 2 minutes, you can reuse the key if needed.
@@ -323,6 +338,7 @@ class RawPaymentLinkClient:
             params={
                 "amountFixed": amount_fixed,
                 "mail2": mail_2,
+                "expirationDate": expiration_date,
             },
             json={
                 "contactUs": convert_and_respect_annotation_metadata(
@@ -385,9 +401,9 @@ class RawPaymentLinkClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -427,7 +443,13 @@ class RawPaymentLinkClient:
         self, pay_link_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> HttpResponse[PayabliApiResponsePaymentLinks]:
         """
-        Deletes a payment link by ID.
+        Deletes a payment link by ID. Deleting is permanent.
+
+        For a vendor payment link, deleting it also removes the link from its
+        bill, if the bill is still active or approved, so you can create a new
+        payment link for that bill. Sending `status: Deleted` to
+        `PATCH /PaymentLink/out/{paylinkId}` does the same thing. To stop a
+        vendor payment link but keep it on the bill, cancel it instead.
 
         Parameters
         ----------
@@ -478,9 +500,9 @@ class RawPaymentLinkClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -571,9 +593,9 @@ class RawPaymentLinkClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -680,9 +702,9 @@ class RawPaymentLinkClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -805,9 +827,9 @@ class RawPaymentLinkClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -863,6 +885,19 @@ class RawPaymentLinkClient:
         the first send. Sends through the send and push endpoints share this
         limit, and only sends that go out count toward it. Further sends
         return `429 Too Many Requests` until the 24-hour window ends.
+
+        For a vendor payment link:
+
+        - Payabli doesn't resend a link automatically. The link is emailed
+          only when you create it with `mail2` or call this endpoint.
+          `POST /PaymentLink/push/{payLinkId}` doesn't accept vendor payment
+          links.
+        - You can't send an expired link. The request fails with `Payment
+          link is expired`. Reactivate the link with a new `expirationDate`
+          through `PATCH /PaymentLink/out/{paylinkId}`, then send it.
+        - If the link has no expiration date, sending it sets the link to
+          expire 30 days after the send. Sending
+          doesn't change an expiration date that's still in the future.
 
         Parameters
         ----------
@@ -923,9 +958,9 @@ class RawPaymentLinkClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1106,9 +1141,9 @@ class RawPaymentLinkClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1152,6 +1187,7 @@ class RawPaymentLinkClient:
         vendor_number: str,
         mail_2: typing.Optional[str] = None,
         amount_fixed: typing.Optional[str] = None,
+        expiration_date: typing.Optional[str] = None,
         contact_us: typing.Optional[ContactElement] = OMIT,
         logo: typing.Optional[Element] = OMIT,
         message_before_paying: typing.Optional[LabelElement] = OMIT,
@@ -1166,6 +1202,8 @@ class RawPaymentLinkClient:
     ) -> HttpResponse[PayabliApiResponsePaymentLinks]:
         """
         Generates a vendor payment link for a specific bill lot number. This allows you to pay all bills with the same lot number for a vendor with a single payment link.
+
+        The link leaves out recurring bills (`mode` is `1`), because their autopays pay them.
 
         Parameters
         ----------
@@ -1183,6 +1221,18 @@ class RawPaymentLinkClient:
 
         amount_fixed : typing.Optional[str]
             Indicates whether customer can modify the payment amount. A value of `true` means the amount isn't modifiable, a value `false` means the payor can modify the amount to pay.
+
+        expiration_date : typing.Optional[str]
+            The date the payment link expires, in `YYYY-MM-DD` format. It must be
+            after today (UTC), or the request fails with `Expiration date must be
+            in the future.` The link expires at the start of that day, so a vendor can
+            use it through the day before. To keep a link open through a given
+            day, set `expirationDate` to the day after.
+
+            If you leave it out and Payabli emails the link, Payabli sets the
+            link to expire 30 days after the send. If
+            you leave it out and Payabli never emails the link, the link doesn't
+            expire.
 
         contact_us : typing.Optional[ContactElement]
             ContactUs section of payment link page.
@@ -1233,6 +1283,7 @@ class RawPaymentLinkClient:
                 "vendorNumber": vendor_number,
                 "mail2": mail_2,
                 "amountFixed": amount_fixed,
+                "expirationDate": expiration_date,
             },
             json={
                 "contactUs": convert_and_respect_annotation_metadata(
@@ -1288,6 +1339,232 @@ class RawPaymentLinkClient:
             )
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
+    def add_pay_link_from_bills(
+        self,
+        *,
+        entry_point: Entry,
+        bill_ids: typing.Optional[typing.Union[int, typing.Sequence[int]]] = None,
+        mail_2: typing.Optional[str] = None,
+        amount_fixed: typing.Optional[bool] = None,
+        expiration_date: typing.Optional[str] = None,
+        idempotency_key: typing.Optional[IdempotencyKey] = None,
+        contact_us: typing.Optional[ContactElement] = OMIT,
+        logo: typing.Optional[Element] = OMIT,
+        message_before_paying: typing.Optional[LabelElement] = OMIT,
+        notes: typing.Optional[NoteElement] = OMIT,
+        page: typing.Optional[PageElement] = OMIT,
+        payment_button: typing.Optional[LabelElement] = OMIT,
+        payment_methods: typing.Optional[MethodElementOut] = OMIT,
+        review: typing.Optional[HeaderElement] = OMIT,
+        bills: typing.Optional[Element] = OMIT,
+        settings: typing.Optional[PagelinkSetting] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> HttpResponse[PayabliApiResponsePaymentLinks]:
+        """
+        Generates one vendor payment link that pays 2 to 50 bills from the
+        same vendor in one paypoint. The link amount is the sum of the bills'
+        net amounts, and the vendor page lists the bills by due date.
+
+        Every bill must be Active or Approved, have a net amount above 0, and
+        not already be covered by another active vendor link. Recurring bills
+        can't be part of a vendor link, and the vendor must be active. A bill
+        whose earlier vendor link has the Expired status can be included.
+
+        The request stops at the first rule a bill fails and returns HTTP
+        `400`. Fewer than 2 or more than 50 distinct bill IDs, a recurring
+        bill, and bills from different vendors return response code `0`. A
+        bill that doesn't exist in the paypoint or isn't Active or Approved
+        returns `3410`, an inactive vendor returns `3409`, and a bill already
+        on another active link returns `3413`. The reason is in
+        `responseData.explanation`.
+
+        Payabli checks the bills again each time the link is opened or sent.
+        If a bill was deleted or changed its status, amount, or vendor, moved
+        to another vendor link, or became a recurring bill, both fail with
+        response code `3411`. Undoing the change makes the link work again.
+        Otherwise, delete the link and generate a new one.
+
+        Parameters
+        ----------
+        entry_point : Entry
+            The entity's entrypoint identifier. [Learn more](/developers/api-reference/api-overview#entrypoint-vs-entry)
+
+        bill_ids : typing.Optional[typing.Union[int, typing.Sequence[int]]]
+            The Payabli IDs of the bills to pay, from 2 to 50. Repeat the
+            parameter for each bill, for example `?billIds=54323&billIds=54324`.
+            Duplicate IDs are removed before the bills are counted.
+
+        mail_2 : typing.Optional[str]
+            List of recipient email addresses. When there is more than one, separate them by a semicolon (;).
+
+        amount_fixed : typing.Optional[bool]
+            Indicates whether customer can modify the payment amount. A value of `true` means the amount isn't modifiable, a value `false` means the payor can modify the amount to pay.
+
+        expiration_date : typing.Optional[str]
+            The date the payment link expires, in `YYYY-MM-DD` format. It must be
+            after today (UTC), or the request fails with `Expiration date must be
+            in the future.` The link expires at the start of that day, so a vendor can
+            use it through the day before. To keep a link open through a given
+            day, set `expirationDate` to the day after.
+
+            If you leave it out and Payabli emails the link, Payabli sets the
+            link to expire 30 days after the send. If
+            you leave it out and Payabli never emails the link, the link doesn't
+            expire.
+
+        idempotency_key : typing.Optional[IdempotencyKey]
+            _Optional but recommended_ A unique ID that you can include to prevent duplicating objects or transactions in the case that a request is sent more than once. This key isn't generated in Payabli, you must generate it yourself. This key persists for 2 minutes. After 2 minutes, you can reuse the key if needed.
+
+        contact_us : typing.Optional[ContactElement]
+            ContactUs section of payment link page.
+
+        logo : typing.Optional[Element]
+            Logo section of payment link page.
+
+        message_before_paying : typing.Optional[LabelElement]
+            Message section of payment link page.
+
+        notes : typing.Optional[NoteElement]
+            Notes section of payment link page.
+
+        page : typing.Optional[PageElement]
+            Page header section of payment link page.
+
+        payment_button : typing.Optional[LabelElement]
+            Payment button section of payment link page.
+
+        payment_methods : typing.Optional[MethodElementOut]
+            Payment methods section of payment link page. Use this to configure which payout methods (ACH, vCard, check) are offered to the vendor.
+
+        review : typing.Optional[HeaderElement]
+            Review section of payment link page.
+
+        bills : typing.Optional[Element]
+            Bills section of payment link page.
+
+        settings : typing.Optional[PagelinkSetting]
+            Settings section of payment link page.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[PayabliApiResponsePaymentLinks]
+            Success
+        """
+        _endpoint_auth_headers = self._client_wrapper.get_auth_headers_for_endpoint(
+            security=[{"BearerAuth": []}, {"APIKeyAuth": []}]
+        )
+        _response = self._client_wrapper.httpx_client.request(
+            "PaymentLink/bill/multiple",
+            method="POST",
+            params={
+                "entryPoint": entry_point,
+                "billIds": bill_ids,
+                "mail2": mail_2,
+                "amountFixed": amount_fixed,
+                "expirationDate": expiration_date,
+            },
+            json={
+                "contactUs": convert_and_respect_annotation_metadata(
+                    object_=contact_us, annotation=ContactElement, direction="write"
+                ),
+                "logo": convert_and_respect_annotation_metadata(object_=logo, annotation=Element, direction="write"),
+                "messageBeforePaying": convert_and_respect_annotation_metadata(
+                    object_=message_before_paying, annotation=LabelElement, direction="write"
+                ),
+                "notes": convert_and_respect_annotation_metadata(
+                    object_=notes, annotation=NoteElement, direction="write"
+                ),
+                "page": convert_and_respect_annotation_metadata(
+                    object_=page, annotation=PageElement, direction="write"
+                ),
+                "paymentButton": convert_and_respect_annotation_metadata(
+                    object_=payment_button, annotation=LabelElement, direction="write"
+                ),
+                "paymentMethods": convert_and_respect_annotation_metadata(
+                    object_=payment_methods, annotation=MethodElementOut, direction="write"
+                ),
+                "review": convert_and_respect_annotation_metadata(
+                    object_=review, annotation=HeaderElement, direction="write"
+                ),
+                "bills": convert_and_respect_annotation_metadata(object_=bills, annotation=Element, direction="write"),
+                "settings": convert_and_respect_annotation_metadata(
+                    object_=settings, annotation=PagelinkSetting, direction="write"
+                ),
+            },
+            headers={
+                **_endpoint_auth_headers,
+                "content-type": "application/json",
+                "idempotencyKey": str(idempotency_key) if idempotency_key is not None else None,
+            },
+            request_options=request_options,
+            omit=OMIT,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    PayabliApiResponsePaymentLinks,
+                    parse_obj_as(
+                        type_=PayabliApiResponsePaymentLinks,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 503:
+                raise ServiceUnavailableError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        PayabliErrorBody,
+                        parse_obj_as(
+                            type_=PayabliErrorBody,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
     def patch_out_payment_link(
         self,
         paylink_id: str,
@@ -1298,7 +1575,16 @@ class RawPaymentLinkClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[PayabliApiResponsePaymentLinks]:
         """
-        Partially updates a Pay Out payment link's content, expiration date, and/or status. Use this to modify the payment page configuration, extend or change the expiration, or cancel a link. Updating the expiration date of an expired link reactivates it to Active status.
+        Partially updates one or more of a Pay Out payment link's content, expiration date, or status. Use this to modify the payment page configuration, extend or change the expiration, or cancel a link.
+
+        A link can only move between statuses as follows:
+
+        - `Active` can change to `Expired`, `Canceled`, or `Deleted`.
+        - `Expired` can change to `Active`, by sending a new `expirationDate`, or to `Deleted`.
+        - `Canceled` can only change to `Deleted`. Canceling is permanent, and the link stays tied to its bill.
+        - `Deleted` is final. Deleting removes the link from its bill, if the bill is still active or approved, the same as `DELETE /PaymentLink/{payLinkId}`.
+
+        Sending a new `expirationDate` for an expired link reactivates it to `Active`, so you don't need to send `status`. Reactivation fails if the bill already has another active payment link.
 
         Parameters
         ----------
@@ -1309,7 +1595,9 @@ class RawPaymentLinkClient:
             Updated payment link page configuration.
 
         expiration_date : typing.Optional[str]
-            New expiration date for the payment link. Must be a future date. If null and the link is expired, uses the default expiration from settings. Updating the expiration date reactivates an expired payment link to Active status.
+            New expiration date for the payment link, in `YYYY-MM-DD` format. It must be after today (UTC), or the request fails with `Expiration date must be in the future.` The link expires at the start of that day, so a vendor can use it through the day before.
+
+            Sending a new date for an expired link reactivates it to `Active`. Reactivation fails if the bill already has another active payment link. If you leave this field out, the expiration date doesn't change.
 
         status : typing.Optional[PaymentLinkStatus]
             Updated status for the payment link.
@@ -1367,9 +1655,9 @@ class RawPaymentLinkClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1532,9 +1820,9 @@ class RawPaymentLinkClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1731,9 +2019,9 @@ class AsyncRawPaymentLinkClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1775,6 +2063,7 @@ class AsyncRawPaymentLinkClient:
         *,
         amount_fixed: typing.Optional[bool] = None,
         mail_2: typing.Optional[str] = None,
+        expiration_date: typing.Optional[str] = None,
         idempotency_key: typing.Optional[IdempotencyKey] = None,
         contact_us: typing.Optional[ContactElement] = OMIT,
         logo: typing.Optional[Element] = OMIT,
@@ -1791,6 +2080,8 @@ class AsyncRawPaymentLinkClient:
         """
         Generates a payment link for a bill from the bill ID. The vendor receives a secure page where they can select their preferred payment method (ACH, virtual card, or check) and complete the payment.
 
+        You can't generate a payment link for a recurring bill (`mode` is `1`), because its autopay pays it. The request returns `400`.
+
         Parameters
         ----------
         bill_id : int
@@ -1801,6 +2092,18 @@ class AsyncRawPaymentLinkClient:
 
         mail_2 : typing.Optional[str]
             List of recipient email addresses. When there is more than one, separate them by a semicolon (;).
+
+        expiration_date : typing.Optional[str]
+            The date the payment link expires, in `YYYY-MM-DD` format. It must be
+            after today (UTC), or the request fails with `Expiration date must be
+            in the future.` The link expires at the start of that day, so a vendor can
+            use it through the day before. To keep a link open through a given
+            day, set `expirationDate` to the day after.
+
+            If you leave it out and Payabli emails the link, Payabli sets the
+            link to expire 30 days after the send. If
+            you leave it out and Payabli never emails the link, the link doesn't
+            expire.
 
         idempotency_key : typing.Optional[IdempotencyKey]
             _Optional but recommended_ A unique ID that you can include to prevent duplicating objects or transactions in the case that a request is sent more than once. This key isn't generated in Payabli, you must generate it yourself. This key persists for 2 minutes. After 2 minutes, you can reuse the key if needed.
@@ -1852,6 +2155,7 @@ class AsyncRawPaymentLinkClient:
             params={
                 "amountFixed": amount_fixed,
                 "mail2": mail_2,
+                "expirationDate": expiration_date,
             },
             json={
                 "contactUs": convert_and_respect_annotation_metadata(
@@ -1914,9 +2218,9 @@ class AsyncRawPaymentLinkClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1956,7 +2260,13 @@ class AsyncRawPaymentLinkClient:
         self, pay_link_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> AsyncHttpResponse[PayabliApiResponsePaymentLinks]:
         """
-        Deletes a payment link by ID.
+        Deletes a payment link by ID. Deleting is permanent.
+
+        For a vendor payment link, deleting it also removes the link from its
+        bill, if the bill is still active or approved, so you can create a new
+        payment link for that bill. Sending `status: Deleted` to
+        `PATCH /PaymentLink/out/{paylinkId}` does the same thing. To stop a
+        vendor payment link but keep it on the bill, cancel it instead.
 
         Parameters
         ----------
@@ -2007,9 +2317,9 @@ class AsyncRawPaymentLinkClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2100,9 +2410,9 @@ class AsyncRawPaymentLinkClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2209,9 +2519,9 @@ class AsyncRawPaymentLinkClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2334,9 +2644,9 @@ class AsyncRawPaymentLinkClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2392,6 +2702,19 @@ class AsyncRawPaymentLinkClient:
         the first send. Sends through the send and push endpoints share this
         limit, and only sends that go out count toward it. Further sends
         return `429 Too Many Requests` until the 24-hour window ends.
+
+        For a vendor payment link:
+
+        - Payabli doesn't resend a link automatically. The link is emailed
+          only when you create it with `mail2` or call this endpoint.
+          `POST /PaymentLink/push/{payLinkId}` doesn't accept vendor payment
+          links.
+        - You can't send an expired link. The request fails with `Payment
+          link is expired`. Reactivate the link with a new `expirationDate`
+          through `PATCH /PaymentLink/out/{paylinkId}`, then send it.
+        - If the link has no expiration date, sending it sets the link to
+          expire 30 days after the send. Sending
+          doesn't change an expiration date that's still in the future.
 
         Parameters
         ----------
@@ -2452,9 +2775,9 @@ class AsyncRawPaymentLinkClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2635,9 +2958,9 @@ class AsyncRawPaymentLinkClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2681,6 +3004,7 @@ class AsyncRawPaymentLinkClient:
         vendor_number: str,
         mail_2: typing.Optional[str] = None,
         amount_fixed: typing.Optional[str] = None,
+        expiration_date: typing.Optional[str] = None,
         contact_us: typing.Optional[ContactElement] = OMIT,
         logo: typing.Optional[Element] = OMIT,
         message_before_paying: typing.Optional[LabelElement] = OMIT,
@@ -2695,6 +3019,8 @@ class AsyncRawPaymentLinkClient:
     ) -> AsyncHttpResponse[PayabliApiResponsePaymentLinks]:
         """
         Generates a vendor payment link for a specific bill lot number. This allows you to pay all bills with the same lot number for a vendor with a single payment link.
+
+        The link leaves out recurring bills (`mode` is `1`), because their autopays pay them.
 
         Parameters
         ----------
@@ -2712,6 +3038,18 @@ class AsyncRawPaymentLinkClient:
 
         amount_fixed : typing.Optional[str]
             Indicates whether customer can modify the payment amount. A value of `true` means the amount isn't modifiable, a value `false` means the payor can modify the amount to pay.
+
+        expiration_date : typing.Optional[str]
+            The date the payment link expires, in `YYYY-MM-DD` format. It must be
+            after today (UTC), or the request fails with `Expiration date must be
+            in the future.` The link expires at the start of that day, so a vendor can
+            use it through the day before. To keep a link open through a given
+            day, set `expirationDate` to the day after.
+
+            If you leave it out and Payabli emails the link, Payabli sets the
+            link to expire 30 days after the send. If
+            you leave it out and Payabli never emails the link, the link doesn't
+            expire.
 
         contact_us : typing.Optional[ContactElement]
             ContactUs section of payment link page.
@@ -2762,6 +3100,7 @@ class AsyncRawPaymentLinkClient:
                 "vendorNumber": vendor_number,
                 "mail2": mail_2,
                 "amountFixed": amount_fixed,
+                "expirationDate": expiration_date,
             },
             json={
                 "contactUs": convert_and_respect_annotation_metadata(
@@ -2817,6 +3156,232 @@ class AsyncRawPaymentLinkClient:
             )
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
+    async def add_pay_link_from_bills(
+        self,
+        *,
+        entry_point: Entry,
+        bill_ids: typing.Optional[typing.Union[int, typing.Sequence[int]]] = None,
+        mail_2: typing.Optional[str] = None,
+        amount_fixed: typing.Optional[bool] = None,
+        expiration_date: typing.Optional[str] = None,
+        idempotency_key: typing.Optional[IdempotencyKey] = None,
+        contact_us: typing.Optional[ContactElement] = OMIT,
+        logo: typing.Optional[Element] = OMIT,
+        message_before_paying: typing.Optional[LabelElement] = OMIT,
+        notes: typing.Optional[NoteElement] = OMIT,
+        page: typing.Optional[PageElement] = OMIT,
+        payment_button: typing.Optional[LabelElement] = OMIT,
+        payment_methods: typing.Optional[MethodElementOut] = OMIT,
+        review: typing.Optional[HeaderElement] = OMIT,
+        bills: typing.Optional[Element] = OMIT,
+        settings: typing.Optional[PagelinkSetting] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> AsyncHttpResponse[PayabliApiResponsePaymentLinks]:
+        """
+        Generates one vendor payment link that pays 2 to 50 bills from the
+        same vendor in one paypoint. The link amount is the sum of the bills'
+        net amounts, and the vendor page lists the bills by due date.
+
+        Every bill must be Active or Approved, have a net amount above 0, and
+        not already be covered by another active vendor link. Recurring bills
+        can't be part of a vendor link, and the vendor must be active. A bill
+        whose earlier vendor link has the Expired status can be included.
+
+        The request stops at the first rule a bill fails and returns HTTP
+        `400`. Fewer than 2 or more than 50 distinct bill IDs, a recurring
+        bill, and bills from different vendors return response code `0`. A
+        bill that doesn't exist in the paypoint or isn't Active or Approved
+        returns `3410`, an inactive vendor returns `3409`, and a bill already
+        on another active link returns `3413`. The reason is in
+        `responseData.explanation`.
+
+        Payabli checks the bills again each time the link is opened or sent.
+        If a bill was deleted or changed its status, amount, or vendor, moved
+        to another vendor link, or became a recurring bill, both fail with
+        response code `3411`. Undoing the change makes the link work again.
+        Otherwise, delete the link and generate a new one.
+
+        Parameters
+        ----------
+        entry_point : Entry
+            The entity's entrypoint identifier. [Learn more](/developers/api-reference/api-overview#entrypoint-vs-entry)
+
+        bill_ids : typing.Optional[typing.Union[int, typing.Sequence[int]]]
+            The Payabli IDs of the bills to pay, from 2 to 50. Repeat the
+            parameter for each bill, for example `?billIds=54323&billIds=54324`.
+            Duplicate IDs are removed before the bills are counted.
+
+        mail_2 : typing.Optional[str]
+            List of recipient email addresses. When there is more than one, separate them by a semicolon (;).
+
+        amount_fixed : typing.Optional[bool]
+            Indicates whether customer can modify the payment amount. A value of `true` means the amount isn't modifiable, a value `false` means the payor can modify the amount to pay.
+
+        expiration_date : typing.Optional[str]
+            The date the payment link expires, in `YYYY-MM-DD` format. It must be
+            after today (UTC), or the request fails with `Expiration date must be
+            in the future.` The link expires at the start of that day, so a vendor can
+            use it through the day before. To keep a link open through a given
+            day, set `expirationDate` to the day after.
+
+            If you leave it out and Payabli emails the link, Payabli sets the
+            link to expire 30 days after the send. If
+            you leave it out and Payabli never emails the link, the link doesn't
+            expire.
+
+        idempotency_key : typing.Optional[IdempotencyKey]
+            _Optional but recommended_ A unique ID that you can include to prevent duplicating objects or transactions in the case that a request is sent more than once. This key isn't generated in Payabli, you must generate it yourself. This key persists for 2 minutes. After 2 minutes, you can reuse the key if needed.
+
+        contact_us : typing.Optional[ContactElement]
+            ContactUs section of payment link page.
+
+        logo : typing.Optional[Element]
+            Logo section of payment link page.
+
+        message_before_paying : typing.Optional[LabelElement]
+            Message section of payment link page.
+
+        notes : typing.Optional[NoteElement]
+            Notes section of payment link page.
+
+        page : typing.Optional[PageElement]
+            Page header section of payment link page.
+
+        payment_button : typing.Optional[LabelElement]
+            Payment button section of payment link page.
+
+        payment_methods : typing.Optional[MethodElementOut]
+            Payment methods section of payment link page. Use this to configure which payout methods (ACH, vCard, check) are offered to the vendor.
+
+        review : typing.Optional[HeaderElement]
+            Review section of payment link page.
+
+        bills : typing.Optional[Element]
+            Bills section of payment link page.
+
+        settings : typing.Optional[PagelinkSetting]
+            Settings section of payment link page.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[PayabliApiResponsePaymentLinks]
+            Success
+        """
+        _endpoint_auth_headers = await self._client_wrapper.async_get_auth_headers_for_endpoint(
+            security=[{"BearerAuth": []}, {"APIKeyAuth": []}]
+        )
+        _response = await self._client_wrapper.httpx_client.request(
+            "PaymentLink/bill/multiple",
+            method="POST",
+            params={
+                "entryPoint": entry_point,
+                "billIds": bill_ids,
+                "mail2": mail_2,
+                "amountFixed": amount_fixed,
+                "expirationDate": expiration_date,
+            },
+            json={
+                "contactUs": convert_and_respect_annotation_metadata(
+                    object_=contact_us, annotation=ContactElement, direction="write"
+                ),
+                "logo": convert_and_respect_annotation_metadata(object_=logo, annotation=Element, direction="write"),
+                "messageBeforePaying": convert_and_respect_annotation_metadata(
+                    object_=message_before_paying, annotation=LabelElement, direction="write"
+                ),
+                "notes": convert_and_respect_annotation_metadata(
+                    object_=notes, annotation=NoteElement, direction="write"
+                ),
+                "page": convert_and_respect_annotation_metadata(
+                    object_=page, annotation=PageElement, direction="write"
+                ),
+                "paymentButton": convert_and_respect_annotation_metadata(
+                    object_=payment_button, annotation=LabelElement, direction="write"
+                ),
+                "paymentMethods": convert_and_respect_annotation_metadata(
+                    object_=payment_methods, annotation=MethodElementOut, direction="write"
+                ),
+                "review": convert_and_respect_annotation_metadata(
+                    object_=review, annotation=HeaderElement, direction="write"
+                ),
+                "bills": convert_and_respect_annotation_metadata(object_=bills, annotation=Element, direction="write"),
+                "settings": convert_and_respect_annotation_metadata(
+                    object_=settings, annotation=PagelinkSetting, direction="write"
+                ),
+            },
+            headers={
+                **_endpoint_auth_headers,
+                "content-type": "application/json",
+                "idempotencyKey": str(idempotency_key) if idempotency_key is not None else None,
+            },
+            request_options=request_options,
+            omit=OMIT,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    PayabliApiResponsePaymentLinks,
+                    parse_obj_as(
+                        type_=PayabliApiResponsePaymentLinks,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 503:
+                raise ServiceUnavailableError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        PayabliErrorBody,
+                        parse_obj_as(
+                            type_=PayabliErrorBody,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
     async def patch_out_payment_link(
         self,
         paylink_id: str,
@@ -2827,7 +3392,16 @@ class AsyncRawPaymentLinkClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[PayabliApiResponsePaymentLinks]:
         """
-        Partially updates a Pay Out payment link's content, expiration date, and/or status. Use this to modify the payment page configuration, extend or change the expiration, or cancel a link. Updating the expiration date of an expired link reactivates it to Active status.
+        Partially updates one or more of a Pay Out payment link's content, expiration date, or status. Use this to modify the payment page configuration, extend or change the expiration, or cancel a link.
+
+        A link can only move between statuses as follows:
+
+        - `Active` can change to `Expired`, `Canceled`, or `Deleted`.
+        - `Expired` can change to `Active`, by sending a new `expirationDate`, or to `Deleted`.
+        - `Canceled` can only change to `Deleted`. Canceling is permanent, and the link stays tied to its bill.
+        - `Deleted` is final. Deleting removes the link from its bill, if the bill is still active or approved, the same as `DELETE /PaymentLink/{payLinkId}`.
+
+        Sending a new `expirationDate` for an expired link reactivates it to `Active`, so you don't need to send `status`. Reactivation fails if the bill already has another active payment link.
 
         Parameters
         ----------
@@ -2838,7 +3412,9 @@ class AsyncRawPaymentLinkClient:
             Updated payment link page configuration.
 
         expiration_date : typing.Optional[str]
-            New expiration date for the payment link. Must be a future date. If null and the link is expired, uses the default expiration from settings. Updating the expiration date reactivates an expired payment link to Active status.
+            New expiration date for the payment link, in `YYYY-MM-DD` format. It must be after today (UTC), or the request fails with `Expiration date must be in the future.` The link expires at the start of that day, so a vendor can use it through the day before.
+
+            Sending a new date for an expired link reactivates it to `Active`. Reactivation fails if the bill already has another active payment link. If you leave this field out, the expiration date doesn't change.
 
         status : typing.Optional[PaymentLinkStatus]
             Updated status for the payment link.
@@ -2896,9 +3472,9 @@ class AsyncRawPaymentLinkClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -3061,9 +3637,9 @@ class AsyncRawPaymentLinkClient:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        PayabliErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=PayabliErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),

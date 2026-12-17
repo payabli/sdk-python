@@ -6,6 +6,7 @@ import pydantic
 import typing_extensions
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from ..core.serialization import FieldMetadata
+from .paypoint_address_request import PaypointAddressRequest
 
 
 class PaypointWritableFields(UniversalBaseModel):
@@ -92,6 +93,15 @@ class PaypointWritableFields(UniversalBaseModel):
     ] = None
     """
     Arbitrary key-value data you attach to the paypoint.
+    """
+
+    addresses: typing.Optional[typing.List[PaypointAddressRequest]] = pydantic.Field(default=None)
+    """
+    The location's own addresses, such as the `physical` address where it
+    operates. Same shape and rules as
+    [Replace a paypoint's addresses](/developers/api-reference/paypoints/replace-paypoint-addresses).
+    A location without its own `physical` address uses the business's
+    legal address.
     """
 
     if IS_PYDANTIC_V2:
